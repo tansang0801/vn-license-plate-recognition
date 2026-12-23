@@ -2,6 +2,13 @@
 
 Tiểu luận chuyên ngành (TLCN) và khóa luận (KLTN), Trường ĐH Công nghệ Kỹ thuật TP.HCM.
 
+| | |
+|---|---|
+| Sinh viên | Trương Tấn Sang, MSSV 23110300 |
+| Ngành | Trí tuệ nhân tạo, khóa 2023–2027, Khoa Công nghệ Thông tin |
+| Giảng viên hướng dẫn | ThS. Đoàn Minh Trí |
+| Đề tài TLCN | Nhận dạng biển số xe Việt Nam một hàng và hai hàng trên ảnh tĩnh bằng YOLO11, PARSeq và gom cụm DBSCAN |
+
 Hệ thống nhận ảnh chụp xe và trả về chuỗi biển số. Có hai bước: **phát hiện** vị trí biển rồi **đọc ký tự** trên biển. Biển hai hàng được xử lý riêng bằng cách gom cụm vị trí ký tự (CC-DBSCAN).
 
 > Repo này chứa **code, test, notebook huấn luyện và nhật ký thực nghiệm**. Dữ liệu ảnh, trọng số model và báo cáo Word **không** nằm trong repo (xem [mục 6](#6-những-gì-không-có-trong-repo)).
@@ -128,6 +135,10 @@ Chưa có lệnh nào chạy toàn bộ bộ test thành công trên một môi 
 - Chưa có nhãn bố cục một hàng hay hai hàng cho archive8, nên chưa tách riêng được tác động của bước repack.
 - Chưa đánh giá chéo trên bộ dữ liệu công khai khác.
 
-## 8. Hướng phát triển
+## 8. Giấy phép
+
+Code trong repo phát hành theo giấy phép [MIT](LICENSE). Giấy phép này **không áp dụng** cho dữ liệu và model bên thứ ba (VNLP, archive8, BDD100K, Ultralytics YOLO11, PARSeq). Mỗi nguồn có giấy phép riêng, cần xem trước khi dùng. Ultralytics YOLO11 theo AGPL-3.0 hoặc giấy phép doanh nghiệp.
+
+## 9. Hướng phát triển
 
 Chưa chạy, để dành cho khóa luận: detector nhiều lớp (`plate`, `car`, `motorcycle`, `truck`, `bus`, `traffic_sign`) để giảm số khung nhận nhầm. Kế hoạch ở [`docs/superpowers/plans/2026-11-04-multiclass-plate-detection.md`](docs/superpowers/plans/2026-11-04-multiclass-plate-detection.md).
