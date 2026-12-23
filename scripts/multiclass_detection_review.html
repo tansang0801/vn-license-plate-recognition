@@ -1,0 +1,264 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Gán nhãn 6 lớp</title>
+<style>
+:root{--bg:#f4f5f7;--panel:#fff;--line:#d9dce1;--text:#1d2129;--muted:#6b7280;--accent:#2563eb}
+*{box-sizing:border-box}
+body{margin:0;font:13px/1.4 system-ui,Segoe UI,sans-serif;background:var(--bg);color:var(--text);height:100vh;display:grid;grid-template-columns:250px minmax(0,1fr) 300px;grid-template-rows:100vh;overflow:hidden}
+@media (max-width:1000px){body{grid-template-columns:190px minmax(0,1fr) 240px}}
+aside,section{overflow:auto}
+#left{background:var(--panel);border-right:1px solid var(--line);display:flex;flex-direction:column}
+#left header{padding:10px;border-bottom:1px solid var(--line)}
+#list{flex:1;overflow:auto}
+.item{padding:5px 10px;border-bottom:1px solid #f0f1f3;cursor:pointer;display:flex;gap:6px;align-items:center}
+.item:hover{background:#f5f8ff}.item.cur{background:#e8f0fe}
+.dot{width:9px;height:9px;border-radius:50%;flex:none}
+.s-pending{background:#c4c8cf}.s-in_review{background:#f59e0b}.s-complete{background:#16a34a}.s-uncertain{background:#a855f7}.s-excluded{background:#111}
+#center{display:flex;flex-direction:column;min-width:0;min-height:0}
+#toolbar{padding:6px 10px;background:var(--panel);border-bottom:1px solid var(--line);display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+#stage{flex:1;min-height:0;overflow:auto;position:relative;background:#2b2f36}
+canvas{display:block;cursor:crosshair}
+#right{background:var(--panel);border-left:1px solid var(--line);padding:10px}
+h3{margin:12px 0 6px;font-size:13px}
+button{font:inherit;padding:4px 9px;border:1px solid var(--line);background:#fff;border-radius:5px;cursor:pointer}
+button:hover{border-color:#9aa3af}button.primary{background:var(--accent);color:#fff;border-color:var(--accent)}
+button:disabled{opacity:.45;cursor:not-allowed}
+button.cls{border-width:2px}button.cls.on{color:#fff}
+input[type=text],select,textarea{font:inherit;width:100%;padding:4px 6px;border:1px solid var(--line);border-radius:5px}
+textarea{height:60px}
+.row{display:flex;gap:6px;align-items:center;margin:3px 0}
+.obj{display:flex;gap:6px;align-items:center;padding:3px 4px;border-radius:4px;cursor:pointer}
+.obj.sel{background:#e8f0fe}.obj small{color:var(--muted)}
+.muted{color:var(--muted)}.warn{color:#b45309}
+#objs{max-height:220px;overflow:auto;border:1px solid var(--line);border-radius:5px;padding:3px}
+.keys{color:var(--muted);font-size:12px}
+#msg{min-height:18px}
+</style>
+</head>
+<body>
+<aside id="left">
+  <header>
+    <b id="appTitle">Gán nhãn 6 lớp</b> <span id="prog" class="muted"></span>
+    <div class="row"><select id="fStatus">
+      <option value="">Tất cả trạng thái</option><option value="pending">Chưa làm</option>
+      <option value="in_review">Đang làm</option><option value="complete">Hoàn thành</option>
+      <option value="uncertain">Không chắc</option><option value="excluded">Loại</option></select></div>
+    <div class="row"><select id="fSource"><option value="">Tất cả nguồn</option></select></div>
+  </header>
+  <div id="list"></div>
+</aside>
+
+<section id="center">
+  <div id="toolbar">
+    <span>Lớp vẽ:</span><span id="clsButtons"></span>
+    <span style="flex:1"></span>
+    <button id="zoomOut">−</button><span id="zoomLbl">100%</span><button id="zoomIn">+</button><button id="zoomFit">Vừa khung</button>
+  </div>
+  <div id="stage"><canvas id="cv"></canvas></div>
+</section>
+
+<aside id="right">
+  <div id="title"><b id="imgId">—</b><div class="muted" id="imgMeta"></div></div>
+  <h3>Người duyệt</h3>
+  <input type="text" id="reviewer" placeholder="Tên của bạn">
+  <h3>Đã kiểm hết đối tượng của lớp</h3>
+  <div id="checks"></div>
+  <div class="keys">Chỉ tích khi đã gán đủ mọi đối tượng của lớp đó trong ảnh (kể cả khi lớp đó không có trong ảnh).</div>
+  <h3>Hiện lớp</h3>
+  <div id="vis"></div>
+  <h3>Gợi ý của model (<span id="nSug">0</span>)</h3>
+  <div class="row"><label class="row" style="margin:0"><input type="checkbox" id="showSug" checked> Hiện gợi ý</label>
+    <span style="flex:1"></span>ngưỡng <input type="number" id="sugMin" value="0.25" min="0" max="1" step="0.05" style="width:62px"></div>
+  <div class="row"><button id="bAcceptAll">Nhận tất cả ≥ ngưỡng</button></div>
+  <div id="sugs" style="max-height:180px;overflow:auto;border:1px solid var(--line);border-radius:5px;padding:3px"></div>
+  <div class="keys">Gợi ý chỉ để tham khảo, chưa phải nhãn. Nhấp đúp vào box nét đứt để nhận; nhận xong vẫn sửa được như box thường.</div>
+  <h3>Đối tượng (<span id="nObj">0</span>)</h3>
+  <div id="objs"></div>
+  <h3>Ghi chú</h3>
+  <textarea id="note"></textarea>
+  <div class="row" style="margin-top:8px;flex-wrap:wrap">
+    <button id="bDraft">Lưu nháp</button>
+    <button id="bDone" class="primary">Hoàn thành</button>
+    <button id="bUnc">Không chắc</button>
+    <button id="bExc">Loại</button>
+  </div>
+  <div id="msg"></div>
+  <h3>Phím tắt</h3>
+  <div class="keys">0–5 chọn lớp (đổi lớp box đang chọn) · kéo chuột trên ảnh để vẽ · kéo box/góc để sửa · nhấp đúp box nét đứt để nhận gợi ý · G bật/tắt gợi ý · Delete xóa box · N / → ảnh sau · P / ← ảnh trước · + / − phóng to · F vừa khung · Ctrl+S lưu nháp</div>
+</aside>
+
+<script>
+const COLORS=["#e6194b","#3cb44b","#4363d8","#f58231","#911eb4","#0fb5c9"];
+const VN={plate:"Biển số",car:"Ô tô",motorcycle:"Xe máy",truck:"Xe tải",bus:"Xe buýt",traffic_sign:"Biển báo"};
+let NAMES={}, STATE=null, rec=null, objs=[], checked=new Set(), sel=-1, curCls=0, zoom=1, img=new Image(), dirty=false, hidden=new Set();
+let sugg=[], dismissed=new Set(), sugHi=-1, REQ=[0,1,2,3,4,5];
+function iou(a,b){const ix=Math.max(0,Math.min(a[2],b[2])-Math.max(a[0],b[0])),iy=Math.max(0,Math.min(a[3],b[3])-Math.max(a[1],b[1]));const i=ix*iy,u=(a[2]-a[0])*(a[3]-a[1])+(b[2]-b[0])*(b[3]-b[1])-i;return u>0?i/u:0}
+function sugMin(){const v=parseFloat($("sugMin").value);return isNaN(v)?0:v}
+// suggestions still open: not dismissed, above threshold, class visible, not already matching a box of the same class
+function openSugg(){if(!$("showSug").checked)return [];return sugg.filter(s=>!dismissed.has(s.index)&&(s.conf??1)>=sugMin()&&!hidden.has(s.class_id)
+  &&!objs.some(o=>o.class_id===s.class_id&&iou(o.bbox_xyxy,s.bbox_xyxy)>=0.6))}
+function acceptSug(s){objs.push({class_id:s.class_id,class_name:NAMES[s.class_id],bbox_xyxy:clampBox(s.bbox_xyxy)});sel=objs.length-1;dirty=true;sugHi=-1;draw();renderObjs()}
+const $=id=>document.getElementById(id), cv=$("cv"), ctx=cv.getContext("2d");
+try{$("reviewer").value=localStorage.getItem("mc_reviewer")||""}catch(e){}
+$("reviewer").oninput=()=>{try{localStorage.setItem("mc_reviewer",$("reviewer").value)}catch(e){}};
+
+async function api(path,opt){const r=await fetch(path,opt);let j={};try{j=await r.json()}catch(e){}return {status:r.status,body:j}}
+
+async function loadState(){
+  const {body}=await api("/api/state"); STATE=body; NAMES=body.class_names; REQ=(body.required_classes||[0,1,2,3,4,5]).map(Number);
+  const srcs=[...new Set(body.records.map(r=>r.source_dataset))];
+  const fs=$("fSource"); if(fs.options.length===1) for(const s of srcs){fs.add(new Option(s,s))}
+  buildStatic(); renderList();
+}
+function buildStatic(){
+  if($("clsButtons").childElementCount) return;
+  for(const c of Object.keys(NAMES)){
+    const b=document.createElement("button");b.className="cls";b.dataset.c=c;b.textContent=c+" "+VN[NAMES[c]];
+    b.style.borderColor=COLORS[c];b.onclick=()=>setCls(+c);$("clsButtons").appendChild(b);
+    const l=document.createElement("label");l.className="row";
+    l.innerHTML=`<input type="checkbox" data-c="${c}"> <span class="dot" style="background:${COLORS[c]}"></span> ${VN[NAMES[c]]} <small class="muted" id="chkBy${c}"></small>`;
+    l.querySelector("input").onchange=e=>{e.target.checked?checked.add(+c):checked.delete(+c);dirty=true;updateButtons()};
+    $("checks").appendChild(l);
+    const v=document.createElement("label");v.className="row";
+    v.innerHTML=`<input type="checkbox" checked data-c="${c}"> ${VN[NAMES[c]]}`;
+    v.querySelector("input").onchange=e=>{e.target.checked?hidden.delete(+c):hidden.add(+c);if(hidden.has(objs[sel]?.class_id))sel=-1;draw();renderObjs()};
+    $("vis").appendChild(v);
+  }
+  // queues that label fewer classes (e.g. plate-only evaluation) hide the other classes
+  for(const el of document.querySelectorAll('#clsButtons button,#checks input,#vis input')){const c=+el.dataset.c;if(!REQ.includes(c)){(el.closest('label')||el).style.display='none';hidden.add(c)}}
+  setCls(REQ[0]);
+  if(REQ.length===1){$("appTitle").textContent="Gán nhãn "+VN[NAMES[REQ[0]]].toLowerCase();document.title=$("appTitle").textContent}
+}
+function setCls(c){curCls=c;
+  for(const b of $("clsButtons").children){const on=+b.dataset.c===c;b.classList.toggle("on",on);b.style.background=on?COLORS[b.dataset.c]:"#fff"}
+  if(sel>=0&&objs[sel].class_id!==c){objs[sel].class_id=c;objs[sel].class_name=NAMES[c];dirty=true;draw();renderObjs()}}
+function filtered(){const s=$("fStatus").value,src=$("fSource").value;
+  return STATE.records.filter(r=>(!s||r.status===s)&&(!src||r.source_dataset===src))}
+function renderList(){
+  const c=STATE.counts, tot=STATE.records.length;
+  $("prog").textContent=`${c.complete||0}/${tot} xong`;
+  const L=$("list");L.innerHTML="";
+  for(const r of filtered()){const d=document.createElement("div");d.className="item"+(rec&&rec.image_id===r.image_id?" cur":"");
+    d.innerHTML=`<span class="dot s-${r.status}"></span><span style="flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${r.image_id}</span><small class="muted">${r.labels_complete_for_classes.filter(c=>REQ.includes(c)).length}/${REQ.length}</small>`;
+    d.onclick=()=>open(r.image_id);L.appendChild(d)}
+}
+$("fStatus").onchange=renderList;$("fSource").onchange=renderList;
+
+async function open(id){
+  if(dirty&&!confirm("Ảnh hiện tại có thay đổi chưa lưu. Bỏ thay đổi?")) return;
+  const {status,body}=await api("/api/record?id="+encodeURIComponent(id)); if(status!==200){msg("Không mở được ảnh: "+(body.error||status),true);return}
+  rec=body; objs=rec.objects.map(o=>({...o,bbox_xyxy:[...o.bbox_xyxy]})); checked=new Set(rec.labels_complete_for_classes); sel=-1; dirty=false;
+  $("imgId").textContent=rec.image_id;
+  const m=rec.source_meta||{};
+  $("imgMeta").textContent=`${rec.source_dataset} · ${rec.width}×${rec.height} · ${rec.annotation_status} · rev ${rec.revision}`+(m.timeofday?" · "+m.timeofday:"");
+  $("note").value=rec.note||"";
+  for(const inp of $("checks").querySelectorAll("input")){const c=inp.dataset.c;inp.checked=checked.has(+c);
+    const k=(rec.class_checks||{})[c];$("chkBy"+c).textContent=k?`(${k.kind==="source"?"nguồn":k.kind==="ai"?"AI":"người"}: ${k.by})`:""}
+  sugg=[];dismissed=new Set();sugHi=-1;
+  api("/api/suggestions?id="+encodeURIComponent(id)).then(({status,body})=>{if(status===200&&rec&&rec.image_id===id){sugg=body.suggestions||[];draw();renderObjs()}});
+  img=new Image();img.onload=()=>{fit();renderObjs();updateButtons()};img.src="/api/image?id="+encodeURIComponent(id);
+  msg("");renderList();
+}
+let autoFit=true;
+function fit(tries=0){const st=$("stage");if(!img.width)return;
+  if((st.clientWidth<80||st.clientHeight<80)&&tries<50){setTimeout(()=>fit(tries+1),100);return}
+  autoFit=true;setZoom(Math.min((st.clientWidth-10)/img.width,(st.clientHeight-10)/img.height,4),true)}
+window.addEventListener("resize",()=>{if(autoFit)fit()});
+function setZoom(z,isFit){if(!isFit)autoFit=false;zoom=Math.max(.1,Math.min(z,12));cv.width=Math.round(img.width*zoom);cv.height=Math.round(img.height*zoom);$("zoomLbl").textContent=Math.round(zoom*100)+"%";draw()}
+$("zoomIn").onclick=()=>setZoom(zoom*1.25);$("zoomOut").onclick=()=>setZoom(zoom/1.25);$("zoomFit").onclick=()=>fit();
+
+function draw(){
+  if(!img.width) return; ctx.clearRect(0,0,cv.width,cv.height); ctx.drawImage(img,0,0,cv.width,cv.height);
+  objs.forEach((o,i)=>{if(hidden.has(o.class_id))return;const [x1,y1,x2,y2]=o.bbox_xyxy.map(v=>v*zoom);
+    ctx.lineWidth=i===sel?3:2;ctx.strokeStyle=COLORS[o.class_id];ctx.strokeRect(x1,y1,x2-x1,y2-y1);
+    if(i===sel){ctx.fillStyle=COLORS[o.class_id];for(const [hx,hy] of [[x1,y1],[x2,y1],[x1,y2],[x2,y2]])ctx.fillRect(hx-4,hy-4,8,8)}
+    if(zoom*(o.bbox_xyxy[2]-o.bbox_xyxy[0])>30){ctx.font="11px system-ui";ctx.fillStyle=COLORS[o.class_id];ctx.fillText(VN[NAMES[o.class_id]],x1+2,y1-3)}});
+  ctx.setLineDash([6,4]);
+  for(const s of openSugg()){const [x1,y1,x2,y2]=s.bbox_xyxy.map(v=>v*zoom);ctx.lineWidth=s.index===sugHi?3:1.5;ctx.strokeStyle=COLORS[s.class_id];ctx.strokeRect(x1,y1,x2-x1,y2-y1);
+    ctx.font="10px system-ui";ctx.fillStyle="#ffeb3b";ctx.fillText("S"+s.index,x1+1,y2+10)}
+  ctx.setLineDash([]);
+  if(drag&&drag.mode==="new"){const [a,b,c,d]=drag.box.map(v=>v*zoom);ctx.setLineDash([5,3]);ctx.strokeStyle=COLORS[curCls];ctx.strokeRect(a,b,c-a,d-b);ctx.setLineDash([])}
+}
+function renderObjs(){
+  $("nObj").textContent=objs.length;const D=$("objs");D.innerHTML="";
+  objs.forEach((o,i)=>{if(hidden.has(o.class_id))return;const d=document.createElement("div");d.className="obj"+(i===sel?" sel":"");
+    const org=o.annotation_origin?({BDD100K_source:"BDD",human_review:"người",AI_visual_review:"AI",legacy_plate_label:"cũ",model_suggestion:"gợi ý model"}[o.annotation_origin]||o.annotation_origin):"mới";
+    d.innerHTML=`<span class="dot" style="background:${COLORS[o.class_id]}"></span>${VN[NAMES[o.class_id]]} <small>${org}${o.human_confirmed?" ✓":""}</small>`;
+    d.onclick=()=>{sel=i;draw();renderObjs()};D.appendChild(d)});
+  const S=$("sugs"),open=openSugg();$("nSug").textContent=open.length+"/"+sugg.length;S.innerHTML="";
+  for(const s of open){const d=document.createElement("div");d.className="obj"+(s.index===sugHi?" sel":"");
+    d.innerHTML=`<span class="dot" style="background:${COLORS[s.class_id]}"></span>S${s.index} ${VN[NAMES[s.class_id]]} <small>${s.conf!=null?s.conf.toFixed(2):""}</small><span style="flex:1"></span><button title="Nhận">✓</button><button title="Bỏ">✕</button>`;
+    const [ok,no]=d.querySelectorAll("button");ok.onclick=e=>{e.stopPropagation();acceptSug(s)};no.onclick=e=>{e.stopPropagation();dismissed.add(s.index);draw();renderObjs()};
+    d.onclick=()=>{sugHi=s.index;draw();renderObjs()};S.appendChild(d)}
+}
+$("showSug").onchange=()=>{draw();renderObjs()};$("sugMin").oninput=()=>{draw();renderObjs()};
+$("bAcceptAll").onclick=()=>{const open=openSugg();if(!open.length)return;for(const s of open)objs.push({class_id:s.class_id,class_name:NAMES[s.class_id],bbox_xyxy:clampBox(s.bbox_xyxy)});
+  dirty=true;sel=-1;msg(`Đã nhận ${open.length} gợi ý. Kiểm lại trước khi lưu.`);draw();renderObjs()};
+cv.ondblclick=e=>{if(!rec)return;const p=pt(e);let best=null,area=1e18;
+  for(const s of openSugg()){const b=s.bbox_xyxy;if(p[0]>=b[0]&&p[0]<=b[2]&&p[1]>=b[1]&&p[1]<=b[3]){const a=(b[2]-b[0])*(b[3]-b[1]);if(a<area){area=a;best=s}}}
+  if(best)acceptSug(best)};
+function allReq(){return REQ.every(c=>checked.has(c))}
+function updateButtons(){$("bDone").disabled=!allReq();$("bDone").title=allReq()?"":"Cần tích đủ các lớp đã kiểm";}
+
+// ---- mouse
+let drag=null;
+function pt(e){const r=cv.getBoundingClientRect();return [(e.clientX-r.left)/zoom,(e.clientY-r.top)/zoom]}
+function hitHandle(p){if(sel<0)return -1;const b=objs[sel].bbox_xyxy,t=7/zoom;const cs=[[b[0],b[1]],[b[2],b[1]],[b[0],b[3]],[b[2],b[3]]];
+  return cs.findIndex(([x,y])=>Math.abs(p[0]-x)<t&&Math.abs(p[1]-y)<t)}
+function hitBox(p){let best=-1,area=1e18;objs.forEach((o,i)=>{if(hidden.has(o.class_id))return;const b=o.bbox_xyxy;
+  if(p[0]>=b[0]&&p[0]<=b[2]&&p[1]>=b[1]&&p[1]<=b[3]){const a=(b[2]-b[0])*(b[3]-b[1]);if(a<area){area=a;best=i}}});return best}
+cv.onmousedown=e=>{if(!rec)return;const p=pt(e);const h=hitHandle(p);
+  if(h>=0){drag={mode:"resize",h,start:p};return}
+  const i=hitBox(p);
+  if(i>=0&&!e.shiftKey){sel=i;drag={mode:"move",start:p,orig:[...objs[i].bbox_xyxy]};draw();renderObjs();return}
+  sel=-1;drag={mode:"new",start:p,box:[p[0],p[1],p[0],p[1]]};draw();renderObjs()};
+window.onmousemove=e=>{if(!drag)return;const p=pt(e);
+  if(drag.mode==="new"){drag.box=[Math.min(drag.start[0],p[0]),Math.min(drag.start[1],p[1]),Math.max(drag.start[0],p[0]),Math.max(drag.start[1],p[1])]}
+  else if(drag.mode==="move"){const dx=p[0]-drag.start[0],dy=p[1]-drag.start[1],o=drag.orig;objs[sel].bbox_xyxy=clampBox([o[0]+dx,o[1]+dy,o[2]+dx,o[3]+dy]);dirty=true}
+  else{const b=objs[sel].bbox_xyxy;const h=drag.h;if(h===0||h===2)b[0]=p[0];else b[2]=p[0];if(h<2)b[1]=p[1];else b[3]=p[1];dirty=true}
+  draw()};
+window.onmouseup=()=>{if(!drag)return;
+  if(drag.mode==="new"){const b=clampBox(drag.box);if((b[2]-b[0])*zoom>3&&(b[3]-b[1])*zoom>3){objs.push({class_id:curCls,class_name:NAMES[curCls],bbox_xyxy:b});sel=objs.length-1;dirty=true}}
+  else if(sel>=0){const b=objs[sel].bbox_xyxy;objs[sel].bbox_xyxy=clampBox([Math.min(b[0],b[2]),Math.min(b[1],b[3]),Math.max(b[0],b[2]),Math.max(b[1],b[3])])}
+  drag=null;draw();renderObjs()};
+function clampBox(b){const W=rec.width,H=rec.height;return [Math.max(0,Math.min(b[0],W)),Math.max(0,Math.min(b[1],H)),Math.max(0,Math.min(b[2],W)),Math.max(0,Math.min(b[3],H))].map(v=>Math.round(v*100)/100)}
+
+window.onkeydown=e=>{
+  if(e.target.tagName==="INPUT"&&e.target.type==="text"||e.target.tagName==="TEXTAREA")return;
+  if(e.ctrlKey&&e.key.toLowerCase()==="s"){e.preventDefault();save("in_review");return}
+  if(/^[0-5]$/.test(e.key)&&REQ.includes(+e.key)){setCls(+e.key);return}
+  if((e.key==="Delete"||e.key==="Backspace")&&sel>=0){objs.splice(sel,1);sel=-1;dirty=true;draw();renderObjs();e.preventDefault();return}
+  if(e.key==="n"||e.key==="N"||e.key==="ArrowRight")step(1);
+  if(e.key==="p"||e.key==="P"||e.key==="ArrowLeft")step(-1);
+  if(e.key==="+"||e.key==="=")setZoom(zoom*1.25);
+  if(e.key==="-")setZoom(zoom/1.25);
+  if(e.key==="f"||e.key==="F")fit();
+  if(e.key==="g"||e.key==="G"){$("showSug").checked=!$("showSug").checked;draw();renderObjs()}
+  if(e.key==="Escape"){sel=-1;draw();renderObjs()}
+};
+function step(d){const L=filtered();if(!L.length)return;let i=rec?L.findIndex(r=>r.image_id===rec.image_id):-1;i=Math.max(0,Math.min(L.length-1,i+d));open(L[i].image_id)}
+
+async function save(status){
+  if(!rec)return;const reviewer=$("reviewer").value.trim();if(!reviewer){msg("Điền tên người duyệt trước khi lưu.",true);$("reviewer").focus();return}
+  if(status==="complete"&&!allReq()){msg("Cần tích đủ các lớp đã kiểm.",true);return}
+  const decision={reviewer,reviewer_kind:"human",status,note:$("note").value,labels_complete_for_classes:[...checked],
+    objects:objs.map(o=>({object_id:o.object_id,class_id:o.class_id,class_name:NAMES[o.class_id],bbox_xyxy:o.bbox_xyxy}))};
+  const {status:code,body}=await api("/api/decision",{method:"POST",headers:{"Content-Type":"application/json"},
+    body:JSON.stringify({image_id:rec.image_id,expected_revision:rec.revision,decision})});
+  if(code===200){dirty=false;const id=rec.image_id;await loadState();msg("Đã lưu (rev "+body.record.revision+").");
+    if(status==="in_review"){dirty=false;await open(id)}else step(1)}
+  else if(code===409){msg("Ảnh này vừa được lưu ở nơi khác (rev "+body.current_revision+"). Đã tải lại bản mới.",true);dirty=false;open(rec.image_id)}
+  else msg("Không lưu được: "+(body.error||code),true)
+}
+$("bDraft").onclick=()=>save("in_review");$("bDone").onclick=()=>save("complete");
+$("bUnc").onclick=()=>save("uncertain");$("bExc").onclick=()=>save("excluded");
+function msg(t,bad){$("msg").textContent=t;$("msg").className=bad?"warn":"muted"}
+window.onbeforeunload=e=>{if(dirty){e.preventDefault();e.returnValue=""}};
+
+loadState().then(()=>{const L=filtered();const first=L.find(r=>r.status==="pending")||L[0];if(first)open(first.image_id)});
+</script>
+</body>
+</html>

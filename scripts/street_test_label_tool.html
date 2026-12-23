@@ -1,0 +1,1107 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Duyệt Cuộn 15 Trang — Tập Test Đường Phố Độc Lập (150 ảnh)</title>
+<style>
+  :root{
+    --bg:#f1f5f9;--panel:#ffffff;--line:#cbd5e1;--text:#0f172a;--muted:#475569;
+    --primary:#1d4ed8;--ok:#15803d;--ok-bg:#dcfce7;--warn:#b45309;--warn-bg:#fef3c7;--danger:#b91c1c;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;font:13.5px/1.45 system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:var(--bg);color:var(--text)}
+  #topbar{
+    position:sticky;top:0;z-index:50;background:rgba(255,255,255,0.96);backdrop-filter:blur(8px);
+    border-bottom:1px solid var(--line);padding:10px 18px;box-shadow:0 2px 8px rgba(15,23,42,0.06)
+  }
+  .top-row{display:flex;flex-wrap:wrap;align-items:center;gap:10px;justify-content:space-between}
+  .brand{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+  .brand h1{margin:0;font-size:16px;font-weight:800}
+  .blind-pill{background:#0f172a;color:#f8fafc;font-size:11.5px;font-weight:700;padding:3px 9px;border-radius:999px}
+  .stat-pill{background:#f8fafc;border:1px solid var(--line);padding:3px 10px;border-radius:999px;font-weight:600;font-size:12.5px}
+  .stat-pill.ok{background:var(--ok-bg);border-color:#86efac;color:var(--ok)}
+  .stat-pill.warn{background:var(--warn-bg);border-color:#fcd34d;color:var(--warn)}
+  .rev-box{display:flex;align-items:center;gap:6px}
+  .rev-box input{width:140px;padding:5px 8px;border:1px solid var(--line);border-radius:6px;font:inherit;font-weight:600}
+  .pages-bar{display:flex;flex-wrap:wrap;gap:5px;align-items:center;margin-top:8px}
+  button{
+    font:inherit;padding:5px 11px;border:1px solid var(--line);background:#fff;border-radius:7px;
+    cursor:pointer;font-weight:600;color:var(--text);transition:all .12s
+  }
+  button:hover{border-color:#64748b;background:#f8fafc}
+  button:disabled{opacity:.45;cursor:not-allowed}
+  button.primary{background:var(--primary);color:#fff;border-color:var(--primary)}
+  button.primary:hover{background:#1e40af}
+  button.confirm-btn{
+    background:var(--ok);color:#fff;border-color:var(--ok);font-size:15px;padding:12px 22px;border-radius:10px;
+    box-shadow:0 4px 12px rgba(21,128,61,0.25)
+  }
+  button.confirm-btn:hover{background:#166534}
+  .pbtn{padding:4px 9px;font-size:12.5px;border-radius:6px}
+  .pbtn.done{background:var(--ok-bg);border-color:#86efac;color:var(--ok)}
+  .pbtn.partial{background:var(--warn-bg);border-color:#fcd34d;color:var(--warn)}
+  .pbtn.cur{outline:2.5px solid var(--primary);outline-offset:1px;font-weight:800}
+
+  main{max-width:1540px;margin:16px auto;padding:0 16px 60px}
+  #bannerMsg{margin-bottom:12px;padding:10px 14px;border-radius:8px;font-weight:600;display:none}
+  #bannerMsg.ok{display:block;background:var(--ok-bg);color:var(--ok);border:1px solid #86efac}
+  #bannerMsg.err{display:block;background:#fee2e2;color:var(--danger);border:1px solid #fca5a5}
+
+  .img-card{
+    background:var(--panel);border:1.5px solid var(--line);border-radius:12px;margin-bottom:18px;
+    overflow:hidden;box-shadow:0 1px 4px rgba(15,23,42,0.05)
+  }
+  .img-card.lookalike-card{border:2.5px solid #f59e0b;background:#fffdf5}
+  .img-card.complete-card{border-color:#86efac}
+  .img-card.err-card{border:2.5px solid var(--danger)}
+  .card-head{
+    padding:9px 14px;background:#f8fafc;border-bottom:1px solid var(--line);
+    display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between
+  }
+  .lookalike-card .card-head{background:#fef3c7;border-bottom-color:#fcd34d}
+  .complete-card .card-head{background:#f0fdf4}
+  .head-left,.head-right{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+  .idx-badge{background:#0f172a;color:#fff;font-weight:800;padding:2px 9px;border-radius:6px;font-size:12.5px}
+  .st-badge{padding:2px 9px;border-radius:999px;font-size:12px;font-weight:700}
+  .st-pending{background:#e2e8f0;color:#334155}
+  .st-in_review{background:#fef3c7;color:#92400e;border:1px solid #fcd34d}
+  .st-complete{background:#dcfce7;color:#166534;border:1px solid #86efac}
+
+  .card-body{display:grid;grid-template-columns:minmax(0,1.45fr) minmax(360px,1fr);gap:14px;padding:12px 14px}
+  @media (max-width:1100px){.card-body{grid-template-columns:1fr}}
+  .scene-wrap{display:flex;flex-direction:column;gap:8px}
+  .scene-cv{width:100%;border-radius:8px;background:#0f172a;display:block;cursor:pointer;border:1px solid #334155}
+  .hn-alert{
+    background:linear-gradient(90deg,#f59e0b,#d97706);color:#fff;padding:9px 12px;border-radius:8px;
+    font-weight:800;font-size:13.5px;display:flex;align-items:center;justify-content:space-between;gap:8px
+  }
+  .zero-plain{background:#e2e8f0;color:#334155;padding:8px 12px;border-radius:8px;font-weight:700}
+
+  .crops-col{display:flex;flex-direction:column;gap:9px}
+  .crop-box{
+    border:1.5px solid var(--line);border-radius:9px;padding:9px;background:#fff;
+    display:grid;grid-template-columns:170px minmax(0,1fr);gap:10px;align-items:start
+  }
+  .crop-box.active{border-color:var(--primary);box-shadow:0 0 0 2px rgba(29,78,216,0.15)}
+  .crop-preview-wrap{display:flex;flex-direction:column;gap:4px;align-items:center}
+  .crop-cv{
+    width:166px;height:86px;object-fit:contain;background:#0f172a;border-radius:6px;
+    border:1px solid #475569;image-rendering:pixelated
+  }
+  .crop-fields{display:flex;flex-direction:column;gap:6px}
+  .f-row{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+  .plate-inp{
+    font:700 15px/1.2 Consolas,Monaco,monospace;letter-spacing:1px;padding:5px 8px;
+    border:1.5px solid #94a3b8;border-radius:6px;width:165px;text-transform:uppercase
+  }
+  .plate-inp:disabled{background:#f1f5f9;color:#94a3b8}
+  select{font:inherit;padding:4px 7px;border:1px solid var(--line);border-radius:6px;background:#fff}
+  .elig-hint{font-size:11.5px;font-weight:700}
+  .elig-ok{color:var(--ok)}.elig-ooa{color:var(--primary)}.elig-unrd{color:var(--warn)}.elig-err{color:var(--danger)}
+  .note-box{margin-top:4px;display:flex;flex-direction:column;gap:4px}
+  .note-box input{width:100%;padding:6px 9px;border:1px solid var(--line);border-radius:6px;font:inherit}
+  .card-err{color:var(--danger);font-weight:700;font-size:12.5px}
+
+  #pageFooter{
+    background:#fff;border:2px solid #86efac;border-radius:12px;padding:18px;margin-top:20px;
+    display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:14px
+  }
+
+  /* 800% Pixel-Crisp Canvas Modal */
+  #modalOverlay{
+    position:fixed;inset:0;z-index:100;background:rgba(15,23,42,0.78);display:none;
+    align-items:center;justify-content:center;padding:16px
+  }
+  #modalOverlay.open{display:flex}
+  #modalWin{
+    background:#fff;border-radius:12px;width:min(1620px,97vw);height:min(920px,94vh);
+    display:grid;grid-template-columns:minmax(0,1fr) 340px;grid-template-rows:auto minmax(0,1fr);overflow:hidden
+  }
+  #modalBar{
+    grid-column:1 / -1;padding:9px 14px;background:#f8fafc;border-bottom:1px solid var(--line);
+    display:flex;flex-wrap:wrap;gap:7px;align-items:center
+  }
+  #modalStage{overflow:auto;background:#1e293b;position:relative}
+  #modalCv{display:block;cursor:crosshair}
+  #modalSide{border-left:1px solid var(--line);padding:12px;overflow:auto;display:flex;flex-direction:column;gap:9px;background:#fff}
+  .zbtn.on{background:var(--primary);color:#fff;border-color:var(--primary)}
+</style>
+</head>
+<body>
+
+<header id="topbar">
+  <div class="top-row">
+    <div class="brand">
+      <h1>Duyệt Nhãn Tập Test Đường Phố (15 Trang × 10 Ảnh)</h1>
+      <span class="blind-pill">🔒 Mù Model 100% (Cách 1)</span>
+      <span class="stat-pill ok" id="stDone">Hoàn thành: 0 / 0</span>
+      <span class="stat-pill warn" id="stLook">Nền khó 0 biển: 0 (mục tiêu ≥ 20)</span>
+      <span class="stat-pill" id="stBoxes">Biển số: 0</span>
+    </div>
+    <div class="rev-box">
+      <label for="reviewer"><b>Người duyệt:</b></label>
+      <input type="text" id="reviewer" placeholder="Tên người duyệt">
+      <button id="btnNextPending">⏩ Trang chưa xong</button>
+    </div>
+  </div>
+  <div class="pages-bar">
+    <button id="btnPrevPage">← Trang trước</button>
+    <div id="pagePills" style="display:flex;flex-wrap:wrap;gap:4px"></div>
+    <button id="btnNextPage">Trang kế →</button>
+  </div>
+</header>
+
+<main>
+  <div id="bannerMsg"></div>
+  <div id="cardsContainer"></div>
+
+  <footer id="pageFooter">
+    <div>
+      <div style="font-size:15px;font-weight:800" id="footerTitle">Xác nhận Trang 1 / 15</div>
+      <div style="color:var(--muted);font-size:12.5px">
+        Kiểm tra khung biển số, cột Live Crop 4× bên phải, và các thẻ cam "ẢNH NỀN KHÓ 0 BIỂN" trước khi xác nhận cả trang.
+      </div>
+    </div>
+    <button class="confirm-btn" id="btnBatchConfirm">
+      ✓ Tôi đã xem kiểm cả 10 ảnh trang này — Xác nhận Hoàn thành &amp; Sang trang kế
+    </button>
+  </footer>
+</main>
+
+<!-- 100%-800% Pixel-Crisp Canvas Modal -->
+<div id="modalOverlay">
+  <div id="modalWin">
+    <div id="modalBar">
+      <b id="mTitle">Chỉnh khung trên Canvas 800%</b>
+      <span style="width:12px"></span>
+      <button class="zbtn" data-z="fit">Vừa khung</button>
+      <button class="zbtn" data-z="1">100%</button>
+      <button class="zbtn" data-z="2">200%</button>
+      <button class="zbtn" data-z="4">400%</button>
+      <button class="zbtn" data-z="8">800%</button>
+      <button id="mZoomOut">−</button>
+      <span id="mZoomLbl" style="min-width:52px;text-align:center;font-weight:700">100%</span>
+      <button id="mZoomIn">+</button>
+      <label style="display:flex;align-items:center;gap:4px;margin-left:8px;font-size:12.5px">
+        <input type="checkbox" id="mPanMode"> Chế độ kéo trượt ảnh (hoặc giữ phím Space)
+      </label>
+      <span style="flex:1"></span>
+      <button class="primary" id="mApply">✓ Áp dụng vào thẻ ảnh</button>
+      <button id="mCancel">Đóng</button>
+    </div>
+    <div id="modalStage"><canvas id="modalCv"></canvas></div>
+    <aside id="modalSide">
+      <div style="font-size:12.5px;color:var(--muted)">
+        <b>Thao tác:</b> Kéo chuột trên vùng trống để <b>vẽ khung biển mới</b> · Kéo bên trong khung để <b>di chuyển</b> · Kéo 8 chốt vuông để <b>chỉnh sát mép từng pixel ở 800%</b> · Phím <b>Delete</b> để xóa khung đang chọn.
+      </div>
+      <div id="mBoxEditor"></div>
+      <hr style="border:0;border-top:1px solid var(--line);width:100%">
+      <div><b>Danh sách khung trong ảnh (<span id="mCount">0</span>):</b></div>
+      <div id="mBoxList" style="display:flex;flex-direction:column;gap:5px"></div>
+    </aside>
+  </div>
+</div>
+
+<script>
+const $ = id => document.getElementById(id);
+let OCR_ALPHA = new Set("0123456789ABCDEFGHJKLMNPQRSTUVXYZĐ".normalize("NFC").split(""));
+let STATE = null;
+let CUR_PAGE = 1;
+let PAGE_RECS = [];       // mutable working state for current page records
+let IMAGES_CACHE = {};    // image_id -> HTMLImageElement
+let DIRTY_IDS = new Set();
+
+// Initialize reviewer name
+try {
+  $("reviewer").value = localStorage.getItem("st_reviewer") || "sang";
+} catch(e) { $("reviewer").value = "sang"; }
+$("reviewer").oninput = () => {
+  try { localStorage.setItem("st_reviewer", $("reviewer").value); } catch(e) {}
+};
+
+function normalizePlateJS(raw) {
+  if (!raw) return "";
+  let s = String(raw).normalize("NFC");
+  s = s.replace(/[\s.\-_]+/g, "");
+  s = s.replace(/đ/g, "Đ").toUpperCase().normalize("NFC");
+  return s;
+}
+
+function validateObjectClient(o) {
+  if (o.readability === "unreadable") {
+    if (o.plate_text !== "") return "Biển mờ (unreadable) phải để trống plate_text";
+    if (o.out_of_alphabet) return "Biển mờ không được bật out_of_alphabet";
+    return null;
+  }
+  const t = o.plate_text;
+  if (o.layout === "unknown") return "Biển đọc rõ (readable) phải chọn 1 hàng hoặc 2 hàng";
+  if (t.includes("?")) return "Không dùng dấu '?' — nếu không đọc chắc 100% hãy chọn Mờ/Unreadable";
+  const outside = [...t].filter(ch => !OCR_ALPHA.has(ch));
+  if (!o.out_of_alphabet) {
+    if (t.length < 4 || t.length > 15) return `Độ dài biển chuẩn cần 4..15 ký tự (hiện tại: ${t.length})`;
+    if (outside.length > 0) return `Ký tự '${outside.join("")}' ngoài bảng 34 ký tự (sửa lại 0/O, 1/I hoặc tích Ngoài bảng 34 ký tự)`;
+  } else {
+    if (t.length < 2 || t.length > 25) return `Độ dài biển đặc thù cần 2..25 ký tự`;
+    if (outside.length === 0) return `Tất cả ký tự đều thuộc bảng 34 ký tự — hãy bỏ tích 'Ngoài bảng 34 ký tự'`;
+  }
+  return null;
+}
+
+function validateRecordClient(r) {
+  if (r.objects.length === 0 && r.has_lookalike_distractors && !String(r.note || "").trim()) {
+    return "Ảnh nền khó 0 biển (có vật thể giống biển) bắt buộc ghi mô tả ngắn vào ô Ghi chú!";
+  }
+  for (let i = 0; i < r.objects.length; i++) {
+    const err = validateObjectClient(r.objects[i]);
+    if (err) return `Khung #${i + 1}: ${err}`;
+  }
+  return null;
+}
+
+async function api(path, opt) {
+  const res = await fetch(path, opt);
+  let body = {};
+  try { body = await res.json(); } catch(e) {}
+  return { status: res.status, body };
+}
+
+function showBanner(text, isErr = false) {
+  const b = $("bannerMsg");
+  b.textContent = text;
+  b.className = isErr ? "err" : "ok";
+  if (!text) b.style.display = "none";
+  else b.style.display = "block";
+}
+
+async function refreshState() {
+  const { status, body } = await api("/api/state");
+  if (status !== 200) return;
+  STATE = body;
+  if (body.ocr_alphabet) OCR_ALPHA = new Set(body.ocr_alphabet.normalize("NFC").split(""));
+  const comp = body.counts.complete || 0;
+  $("stDone").textContent = `Hoàn thành: ${comp} / ${body.total_records} ảnh`;
+  $("stLook").textContent = `Nền khó 0 biển: ${body.lookalike_zero_plate_images} ảnh (mục tiêu ≥ 20)`;
+  $("stBoxes").textContent = `Biển số: ${body.total_objects} (${body.readable_objects} rõ · ${body.unreadable_objects} mờ)`;
+  renderPagePills();
+}
+
+function renderPagePills() {
+  if (!STATE) return;
+  const wrap = $("pagePills");
+  wrap.innerHTML = "";
+  for (const p of STATE.pages) {
+    const btn = document.createElement("button");
+    let cls = "pbtn";
+    if (p.all_complete) cls += " done";
+    else if (p.complete > 0 || p.in_review > 0) cls += " partial";
+    if (p.page === CUR_PAGE) cls += " cur";
+    btn.className = cls;
+    btn.textContent = `Trang ${p.page}${p.all_complete ? " ✓" : ` (${p.complete}/${p.total})`}`;
+    btn.onclick = () => goPage(p.page);
+    wrap.appendChild(btn);
+  }
+  $("btnPrevPage").disabled = CUR_PAGE <= 1;
+  $("btnNextPage").disabled = CUR_PAGE >= STATE.total_pages;
+}
+
+async function goPage(pageNum) {
+  if (DIRTY_IDS.size > 0) {
+    if (!confirm("Trang hiện tại có chỉnh sửa chưa lưu. Bạn có muốn bỏ qua để chuyển trang không?")) return;
+  }
+  await refreshState();
+  const totalPages = STATE ? STATE.total_pages : 1;
+  CUR_PAGE = Math.max(1, Math.min(pageNum, totalPages));
+  const { status, body } = await api(`/api/page?page=${CUR_PAGE}&page_size=${STATE ? STATE.page_size : 10}`);
+  if (status !== 200) {
+    showBanner("Không tải được trang: " + (body.error || status), true);
+    return;
+  }
+  DIRTY_IDS.clear();
+  PAGE_RECS = body.records.map(r => structuredClone(r));
+  renderPagePills();
+  renderCards();
+  const n = PAGE_RECS.length;
+  $("footerTitle").textContent = `Xác nhận Trang ${CUR_PAGE} / ${body.total_pages} (${n} ảnh trên trang này)`;
+  $("btnBatchConfirm").textContent =
+    CUR_PAGE < body.total_pages
+      ? `✓ Tôi đã xem kiểm cả ${n} ảnh trang này — Xác nhận Hoàn thành & Sang trang ${CUR_PAGE + 1}`
+      : `✓ Tôi đã xem kiểm cả ${n} ảnh trang cuối — Xác nhận Hoàn thành Toàn bộ`;
+  window.scrollTo({ top: 0, behavior: "smooth" });
+}
+
+$("btnPrevPage").onclick = () => goPage(CUR_PAGE - 1);
+$("btnNextPage").onclick = () => goPage(CUR_PAGE + 1);
+$("btnNextPending").onclick = () => {
+  if (!STATE) return;
+  const next = STATE.pages.find(p => !p.all_complete);
+  if (next) goPage(next.page);
+  else showBanner("🎉 Toàn bộ 15 trang (150/150 ảnh) đều đã hoàn thành 100% human_confirmed!", false);
+};
+
+function drawSceneCanvas(cv, im, rec, activeIdx = -1) {
+  if (!im || !im.naturalWidth) return;
+  cv.width = im.naturalWidth;
+  cv.height = im.naturalHeight;
+  const ctx = cv.getContext("2d");
+  ctx.drawImage(im, 0, 0);
+  const baseLw = Math.max(2.5, im.naturalWidth / 380);
+  const fontPx = Math.max(15, Math.round(im.naturalWidth / 52));
+  ctx.font = `bold ${fontPx}px Consolas,monospace`;
+  rec.objects.forEach((o, idx) => {
+    const [x1, y1, x2, y2] = o.bbox_xyxy;
+    const elig = o.readability === "readable" && !o.out_of_alphabet;
+    const col = elig ? "#22c55e" : (o.readability === "unreadable" ? "#f59e0b" : "#38bdf8");
+    ctx.lineWidth = idx === activeIdx ? baseLw * 1.9 : baseLw;
+    ctx.strokeStyle = col;
+    ctx.strokeRect(x1, y1, x2 - x1, y2 - y1);
+    const tag = `#${idx + 1}` + (o.readability === "readable" && o.plate_text ? `: ${o.plate_text}` : " [MỜ]");
+    const tw = ctx.measureText(tag).width + 10;
+    const th = fontPx + 8;
+    const ty = y1 >= th + 3 ? y1 - th - 2 : Math.min(im.naturalHeight - th, y2 + 2);
+    ctx.fillStyle = "rgba(15,23,42,0.88)";
+    ctx.fillRect(x1, ty, tw, th);
+    ctx.fillStyle = col;
+    ctx.fillText(tag, x1 + 5, ty + th - 6);
+  });
+}
+
+function drawLiveCrop4x(cv, im, box) {
+  if (!im || !im.naturalWidth) return;
+  const [x1, y1, x2, y2] = box;
+  const bw = Math.max(1, x2 - x1), bh = Math.max(1, y2 - y1);
+  const padX = Math.round(bw * 0.08), padY = Math.round(bh * 0.12);
+  const sx = Math.max(0, Math.floor(x1 - padX));
+  const sy = Math.max(0, Math.floor(y1 - padY));
+  const ex = Math.min(im.naturalWidth, Math.ceil(x2 + padX));
+  const ey = Math.min(im.naturalHeight, Math.ceil(y2 + padY));
+  const sw = Math.max(1, ex - sx), sh = Math.max(1, ey - sy);
+  // 4x upscale pixel-crisp crop
+  cv.width = sw * 4;
+  cv.height = sh * 4;
+  const ctx = cv.getContext("2d");
+  ctx.imageSmoothingEnabled = false;
+  ctx.drawImage(im, sx, sy, sw, sh, 0, 0, cv.width, cv.height);
+  // subtle inner guide showing exact tight bbox boundary
+  ctx.strokeStyle = "rgba(34,197,94,0.85)";
+  ctx.lineWidth = 2;
+  ctx.strokeRect((x1 - sx) * 4, (y1 - sy) * 4, bw * 4, bh * 4);
+}
+
+function markDirty(rec) {
+  DIRTY_IDS.add(rec.image_id);
+}
+
+function renderCards() {
+  const container = $("cardsContainer");
+  container.innerHTML = "";
+  PAGE_RECS.forEach((rec, cardIdx) => {
+    const card = document.createElement("article");
+    card.id = `card-${rec.image_id}`;
+    syncCardElement(card, rec, cardIdx);
+    container.appendChild(card);
+    ensureImageLoaded(rec, () => refreshCardCanvases(card, rec));
+  });
+}
+
+function ensureImageLoaded(rec, cb) {
+  const cached = IMAGES_CACHE[rec.image_id];
+  if (cached && cached.complete && cached.naturalWidth) {
+    cb(cached);
+    return;
+  }
+  const im = new Image();
+  im.onload = () => { IMAGES_CACHE[rec.image_id] = im; cb(im); };
+  im.src = `/api/image?id=${encodeURIComponent(rec.image_id)}`;
+}
+
+function refreshCardCanvases(card, rec, activeIdx = -1) {
+  const im = IMAGES_CACHE[rec.image_id];
+  if (!im || !im.naturalWidth) return;
+  const sceneCv = card.querySelector(".scene-cv");
+  if (sceneCv) drawSceneCanvas(sceneCv, im, rec, activeIdx);
+  card.querySelectorAll(".crop-cv").forEach((ccv, idx) => {
+    if (rec.objects[idx]) drawLiveCrop4x(ccv, im, rec.objects[idx].bbox_xyxy);
+  });
+}
+
+function syncCardElement(card, rec, cardIdx) {
+  const isLookalikeZero = rec.objects.length === 0 && rec.has_lookalike_distractors;
+  card.className = "img-card" +
+    (isLookalikeZero ? " lookalike-card" : "") +
+    (rec.annotation_status === "complete" ? " complete-card" : "");
+  const stLabel = {
+    pending: "Chưa gán (pending)",
+    in_review: "Nháp trực quan AI (in_review)",
+    complete: "✓ Người duyệt đã xác nhận (complete)",
+    excluded: "Loại (excluded)"
+  }[rec.annotation_status] || rec.annotation_status;
+  const loc = (rec.source_meta && rec.source_meta.location) ? ` · ${rec.source_meta.location}` : "";
+
+  card.innerHTML = `
+    <div class="card-head">
+      <div class="head-left">
+        <span class="idx-badge">Ảnh #${rec._global_index || (cardIdx + 1)}</span>
+        <b>${rec.image_id}</b>
+        <span style="color:var(--muted);font-size:12px">${rec.group_id}${loc} · ${rec.width}×${rec.height} · rev ${rec.revision}</span>
+        <span class="st-badge st-${rec.annotation_status}">${stLabel}</span>
+      </div>
+      <div class="head-right">
+        <select class="tod-sel" title="Thời điểm ngày/đêm">
+          <option value="day" ${rec.time_of_day === "day" ? "selected" : ""}>☀️ Ban ngày (day)</option>
+          <option value="night" ${rec.time_of_day === "night" ? "selected" : ""}>🌙 Ban đêm (night)</option>
+        </select>
+        <label style="display:flex;align-items:center;gap:4px;font-weight:600;cursor:pointer">
+          <input type="checkbox" class="look-chk" ${rec.has_lookalike_distractors ? "checked" : ""}>
+          Có vật thể giống biển
+        </label>
+        <button class="btn-open-modal primary">🔍 Chỉnh/Vẽ thêm khung trên Canvas 800%</button>
+        <button class="btn-save-one" title="Lưu riêng ảnh này lên server">💾 Lưu riêng</button>
+      </div>
+    </div>
+    <div class="card-body">
+      <div class="scene-wrap">
+        ${rec.objects.length === 0
+          ? (rec.has_lookalike_distractors
+              ? `<div class="hn-alert"><span>🔶 ẢNH NỀN KHÓ 0 BIỂN — CÓ VẬT THỂ GIỐNG BIỂN</span><span style="font-size:12px;font-weight:600">Kiểm xem có sót biển thật ở xa không</span></div>`
+              : `<div class="zero-plain">⚪ Ảnh hiện có 0 khung biển số (tích "Có vật thể giống biển" nếu là ảnh nền khó)</div>`)
+          : ""}
+        <canvas class="scene-cv" title="Nhấp vào khung để chọn · Nhấp đúp để mở Canvas 800%"></canvas>
+      </div>
+      <div class="crops-col">
+        <div class="crops-list" style="display:flex;flex-direction:column;gap:8px"></div>
+        <div>
+          <button class="btn-add-box">+ Vẽ thêm khung biển số trên Canvas 800%</button>
+        </div>
+        <div class="note-box">
+          <label style="font-weight:700;font-size:12.5px">
+            Ghi chú ${isLookalikeZero ? '<span style="color:#b45309">(Bắt buộc mô tả biển hiệu / số ĐT / số nhà / hộp đèn giống biển)</span>' : '(tùy chọn)'}:
+          </label>
+          <input type="text" class="note-inp" placeholder="Ví dụ: Bảng hiệu số điện thoại, số nhà, hộp đèn LED chữ nhật..." value="">
+        </div>
+        <div class="card-err"></div>
+      </div>
+    </div>
+  `;
+
+  card.querySelector(".note-inp").value = rec.note || "";
+  card.querySelector(".note-inp").oninput = e => {
+    rec.note = e.target.value;
+    markDirty(rec);
+    updateCardValidationMsg(card, rec);
+  };
+  card.querySelector(".tod-sel").onchange = e => {
+    rec.time_of_day = e.target.value;
+    markDirty(rec);
+  };
+  card.querySelector(".look-chk").onchange = e => {
+    rec.has_lookalike_distractors = e.target.checked;
+    markDirty(rec);
+    syncCardElement(card, rec, cardIdx);
+    refreshCardCanvases(card, rec);
+  };
+  card.querySelector(".btn-open-modal").onclick = () => openCanvasModal(cardIdx, -1);
+  card.querySelector(".btn-add-box").onclick = () => openCanvasModal(cardIdx, -1);
+  card.querySelector(".btn-save-one").onclick = () => saveSingleCard(cardIdx, "complete");
+
+  const sceneCv = card.querySelector(".scene-cv");
+  sceneCv.ondblclick = () => openCanvasModal(cardIdx, -1);
+  sceneCv.onclick = e => {
+    const im = IMAGES_CACHE[rec.image_id];
+    if (!im) return;
+    const rect = sceneCv.getBoundingClientRect();
+    const px = (e.clientX - rect.left) * (im.naturalWidth / rect.width);
+    const py = (e.clientY - rect.top) * (im.naturalHeight / rect.height);
+    const hit = rec.objects.findIndex(o => px >= o.bbox_xyxy[0] && px <= o.bbox_xyxy[2] && py >= o.bbox_xyxy[1] && py <= o.bbox_xyxy[3]);
+    if (hit >= 0) {
+      refreshCardCanvases(card, rec, hit);
+      const boxes = card.querySelectorAll(".crop-box");
+      boxes.forEach((b, k) => b.classList.toggle("active", k === hit));
+      if (boxes[hit]) boxes[hit].scrollIntoView({ block: "nearest", behavior: "smooth" });
+    }
+  };
+
+  const cropsList = card.querySelector(".crops-list");
+  rec.objects.forEach((obj, objIdx) => {
+    const row = document.createElement("div");
+    row.className = "crop-box";
+    const [x1, y1, x2, y2] = obj.bbox_xyxy;
+    const bw = Math.round(x2 - x1), bh = Math.round(y2 - y1);
+    row.innerHTML = `
+      <div class="crop-preview-wrap">
+        <canvas class="crop-cv" title="Live Crop 4× — Nhấp để chỉnh khung ở 800%"></canvas>
+        <small style="color:var(--muted);font-weight:600">#${objIdx + 1} · ${bw}×${bh} px ${obj.human_confirmed ? "✓" : "(nháp AI)"}</small>
+      </div>
+      <div class="crop-fields">
+        <div class="f-row">
+          <b>#${objIdx + 1}</b>
+          <input type="text" class="plate-inp" placeholder="${obj.readability === 'unreadable' ? '(Biển mờ)' : 'VD: 59A12345'}" ${obj.readability === "unreadable" ? "disabled" : ""}>
+          <select class="read-sel">
+            <option value="readable" ${obj.readability === "readable" ? "selected" : ""}>Đọc rõ 100%</option>
+            <option value="unreadable" ${obj.readability === "unreadable" ? "selected" : ""}>Mờ / Không chắc</option>
+          </select>
+        </div>
+        <div class="f-row">
+          <select class="lay-sel">
+            <option value="1_row" ${obj.layout === "1_row" ? "selected" : ""}>1 hàng (1_row)</option>
+            <option value="2_row" ${obj.layout === "2_row" ? "selected" : ""}>2 hàng (2_row)</option>
+            <option value="unknown" ${obj.layout === "unknown" ? "selected" : ""}>Không rõ (chỉ biển mờ)</option>
+          </select>
+          <label style="display:flex;align-items:center;gap:4px;font-size:12px;cursor:pointer">
+            <input type="checkbox" class="ooa-chk" ${obj.out_of_alphabet ? "checked" : ""} ${obj.readability === "unreadable" ? "disabled" : ""}>
+            Ngoài 34 ký tự (I,O,W)
+          </label>
+          <span style="flex:1"></span>
+          <button class="btn-zoom-box" title="Phóng 800% ngay khung này">🎯 800%</button>
+          <button class="btn-del-box" title="Xóa khung này" style="color:var(--danger)">🗑</button>
+        </div>
+        <div class="elig-hint"></div>
+      </div>
+    `;
+    const pInp = row.querySelector(".plate-inp");
+    pInp.value = obj.plate_text || "";
+
+    function refreshObjStatus() {
+      obj.ocr_eval_eligible = (obj.readability === "readable") && (!obj.out_of_alphabet);
+      const hint = row.querySelector(".elig-hint");
+      const err = validateObjectClient(obj);
+      if (err) {
+        hint.className = "elig-hint elig-err";
+        hint.textContent = "⚠️ " + err;
+      } else if (obj.ocr_eval_eligible) {
+        hint.className = "elig-hint elig-ok";
+        hint.textContent = `✓ Chuẩn 34 ký tự (${obj.plate_text.length} ký tự, Đ!=D) — Đưa vào chấm E2E`;
+      } else if (obj.readability === "readable" && obj.out_of_alphabet) {
+        hint.className = "elig-hint elig-ooa";
+        hint.textContent = "ℹ️ Biển thật ngoài bảng 34 ký tự — Chấm Phát hiện, tách khỏi mẫu OCR";
+      } else {
+        hint.className = "elig-hint elig-unrd";
+        hint.textContent = "🔶 Biển mờ/xa — Đưa vào GT Phát hiện, không chấm OCR";
+      }
+      updateCardValidationMsg(card, rec);
+    }
+
+    pInp.oninput = () => {
+      const norm = normalizePlateJS(pInp.value);
+      obj.plate_text = norm;
+      markDirty(rec);
+      refreshObjStatus();
+      refreshCardCanvases(card, rec, objIdx);
+    };
+    pInp.onblur = () => { pInp.value = obj.plate_text; };
+
+    row.querySelector(".read-sel").onchange = e => {
+      obj.readability = e.target.value;
+      if (obj.readability === "unreadable") {
+        obj.plate_text = "";
+        obj.out_of_alphabet = false;
+      } else if (obj.layout === "unknown") {
+        obj.layout = "2_row";
+      }
+      markDirty(rec);
+      syncCardElement(card, rec, cardIdx);
+      refreshCardCanvases(card, rec, objIdx);
+    };
+    row.querySelector(".lay-sel").onchange = e => {
+      obj.layout = e.target.value;
+      markDirty(rec);
+      refreshObjStatus();
+    };
+    row.querySelector(".ooa-chk").onchange = e => {
+      obj.out_of_alphabet = e.target.checked;
+      markDirty(rec);
+      refreshObjStatus();
+      refreshCardCanvases(card, rec, objIdx);
+    };
+    row.querySelector(".crop-cv").onclick = () => openCanvasModal(cardIdx, objIdx);
+    row.querySelector(".btn-zoom-box").onclick = () => openCanvasModal(cardIdx, objIdx);
+    row.querySelector(".btn-del-box").onclick = () => {
+      rec.objects.splice(objIdx, 1);
+      markDirty(rec);
+      syncCardElement(card, rec, cardIdx);
+      refreshCardCanvases(card, rec);
+    };
+    refreshObjStatus();
+    cropsList.appendChild(row);
+  });
+  updateCardValidationMsg(card, rec);
+}
+
+function updateCardValidationMsg(card, rec) {
+  const errEl = card.querySelector(".card-err");
+  const err = validateRecordClient(rec);
+  errEl.textContent = err ? ("⚠️ " + err) : "";
+  card.classList.toggle("err-card", Boolean(err));
+  return err;
+}
+
+function buildDecisionPayload(rec, status, reviewer) {
+  return {
+    reviewer,
+    reviewer_kind: "human",
+    status,
+    time_of_day: rec.time_of_day,
+    plates_checked: true,
+    has_lookalike_distractors: Boolean(rec.has_lookalike_distractors),
+    note: String(rec.note || "").trim(),
+    objects: rec.objects.map(o => ({
+      object_id: o.object_id,
+      class_id: 0,
+      class_name: "plate",
+      bbox_xyxy: o.bbox_xyxy,
+      readability: o.readability,
+      out_of_alphabet: Boolean(o.out_of_alphabet),
+      plate_text: o.readability === "unreadable" ? "" : normalizePlateJS(o.plate_text),
+      layout: o.layout
+    }))
+  };
+}
+
+async function saveSingleCard(cardIdx, status = "complete") {
+  const reviewer = $("reviewer").value.trim();
+  if (!reviewer) {
+    showBanner("Vui lòng nhập tên Người duyệt ở thanh trên cùng.", true);
+    $("reviewer").focus();
+    return;
+  }
+  const rec = PAGE_RECS[cardIdx];
+  const card = $(`card-${rec.image_id}`);
+  const err = updateCardValidationMsg(card, rec);
+  if (err) {
+    showBanner(`${rec.image_id}: ${err}`, true);
+    card.scrollIntoView({ behavior: "smooth", block: "center" });
+    return;
+  }
+  const { status: code, body } = await api("/api/decision", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({
+      image_id: rec.image_id,
+      expected_revision: rec.revision,
+      decision: buildDecisionPayload(rec, status, reviewer)
+    })
+  });
+  if (code === 200) {
+    const gIdx = rec._global_index;
+    PAGE_RECS[cardIdx] = { ...body.record, _global_index: gIdx };
+    DIRTY_IDS.delete(rec.image_id);
+    syncCardElement(card, PAGE_RECS[cardIdx], cardIdx);
+    refreshCardCanvases(card, PAGE_RECS[cardIdx]);
+    await refreshState();
+    showBanner(`Đã lưu ${rec.image_id} (rev ${body.record.revision}).`, false);
+  } else if (code === 409) {
+    showBanner(`Xung đột phiên bản trên ${rec.image_id}; đang tải lại trang...`, true);
+    DIRTY_IDS.clear();
+    await goPage(CUR_PAGE);
+  } else {
+    showBanner(`Lỗi lưu ${rec.image_id}: ${body.error || code}`, true);
+  }
+}
+
+$("btnBatchConfirm").onclick = async () => {
+  const reviewer = $("reviewer").value.trim();
+  if (!reviewer) {
+    showBanner("Vui lòng nhập tên Người duyệt ở thanh trên cùng trước khi xác nhận.", true);
+    $("reviewer").focus();
+    return;
+  }
+  if (!PAGE_RECS.length) return;
+
+  for (let i = 0; i < PAGE_RECS.length; i++) {
+    const rec = PAGE_RECS[i];
+    const card = $(`card-${rec.image_id}`);
+    const err = updateCardValidationMsg(card, rec);
+    if (err) {
+      showBanner(`Chưa thể xác nhận trang — Ảnh #${rec._global_index} (${rec.image_id}): ${err}`, true);
+      card.scrollIntoView({ behavior: "smooth", block: "center" });
+      return;
+    }
+  }
+
+  $("btnBatchConfirm").disabled = true;
+  try {
+    const items = PAGE_RECS.map(rec => ({
+      image_id: rec.image_id,
+      expected_revision: rec.revision,
+      decision: buildDecisionPayload(rec, "complete", reviewer)
+    }));
+    const { status: code, body } = await api("/api/batch_decision", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ reviewer, reviewer_kind: "human", items })
+    });
+    if (code === 200) {
+      DIRTY_IDS.clear();
+      await refreshState();
+      const nextUnfinished = STATE.pages.find(p => p.page > CUR_PAGE && !p.all_complete)
+        || STATE.pages.find(p => !p.all_complete);
+      if (nextUnfinished) {
+        showBanner(`✓ Đã xác nhận hoàn thành Trang ${CUR_PAGE}! Đã chuyển sang Trang ${nextUnfinished.page}.`, false);
+        await goPage(nextUnfinished.page);
+      } else {
+        await goPage(CUR_PAGE);
+        showBanner("🎉 ĐÃ XÁC NHẬN HOÀN THÀNH ĐỦ 100% TẬP TEST ĐƯỜNG PHỐ (human_confirmed = true)! Bạn có thể báo lại trên khung chat.", false);
+      }
+    } else if (code === 409) {
+      showBanner(`Xung đột phiên bản (${body.error}); đang tải lại trang để đồng bộ...`, true);
+      DIRTY_IDS.clear();
+      await goPage(CUR_PAGE);
+    } else {
+      showBanner("Không lưu được trang: " + (body.error || code), true);
+    }
+  } finally {
+    $("btnBatchConfirm").disabled = false;
+  }
+};
+
+// ============================================================================
+// 100% - 800% Pixel-Crisp Canvas Modal Editor
+// ============================================================================
+let M = {
+  open: false,
+  cardIdx: -1,
+  rec: null,
+  objs: [],
+  sel: -1,
+  zoom: 1,
+  img: null,
+  drag: null,
+  spaceDown: false
+};
+
+const mCv = $("modalCv"), mCtx = mCv.getContext("2d"), mStage = $("modalStage");
+
+function openCanvasModal(cardIdx, focusObjIdx = -1) {
+  const srcRec = PAGE_RECS[cardIdx];
+  const im = IMAGES_CACHE[srcRec.image_id];
+  if (!im || !im.naturalWidth) return;
+  M.open = true;
+  M.cardIdx = cardIdx;
+  M.rec = srcRec;
+  M.objs = srcRec.objects.map(o => structuredClone(o));
+  M.sel = focusObjIdx >= 0 && focusObjIdx < M.objs.length ? focusObjIdx : (M.objs.length ? 0 : -1);
+  M.img = im;
+  M.drag = null;
+  $("mTitle").textContent = `Canvas 800% — Ảnh #${srcRec._global_index}: ${srcRec.image_id} (${srcRec.width}×${srcRec.height})`;
+  $("modalOverlay").classList.add("open");
+  requestAnimationFrame(() => {
+    if (focusObjIdx >= 0 && M.objs[focusObjIdx]) {
+      setModalZoom(8, M.objs[focusObjIdx].bbox_xyxy);
+    } else if (M.objs.length === 1) {
+      setModalZoom(4, M.objs[0].bbox_xyxy);
+    } else {
+      fitModalZoom();
+    }
+    renderModalSidebar();
+  });
+}
+
+function closeCanvasModal() {
+  M.open = false;
+  M.drag = null;
+  $("modalOverlay").classList.remove("open");
+}
+
+$("mCancel").onclick = closeCanvasModal;
+$("mApply").onclick = () => {
+  if (!M.open) return;
+  M.rec.objects = M.objs.map(o => structuredClone(o));
+  markDirty(M.rec);
+  const card = $(`card-${M.rec.image_id}`);
+  syncCardElement(card, M.rec, M.cardIdx);
+  refreshCardCanvases(card, M.rec, M.sel);
+  closeCanvasModal();
+};
+
+function fitModalZoom() {
+  if (!M.img) return;
+  const z = Math.min((mStage.clientWidth - 24) / M.img.naturalWidth, (mStage.clientHeight - 24) / M.img.naturalHeight, 4);
+  setModalZoom(Math.max(0.2, z));
+}
+
+function setModalZoom(z, centerBox = null) {
+  if (!M.img) return;
+  const prevZ = M.zoom || 1;
+  const cx = centerBox ? (centerBox[0] + centerBox[2]) / 2 : (mStage.scrollLeft + mStage.clientWidth / 2) / prevZ;
+  const cy = centerBox ? (centerBox[1] + centerBox[3]) / 2 : (mStage.scrollTop + mStage.clientHeight / 2) / prevZ;
+  M.zoom = Math.max(0.2, Math.min(12, z));
+  mCv.width = Math.round(M.img.naturalWidth * M.zoom);
+  mCv.height = Math.round(M.img.naturalHeight * M.zoom);
+  $("mZoomLbl").textContent = Math.round(M.zoom * 100) + "%";
+  document.querySelectorAll(".zbtn").forEach(b => {
+    b.classList.toggle("on", Number(b.dataset.z) === M.zoom);
+  });
+  drawModalCanvas();
+  mStage.scrollLeft = Math.max(0, cx * M.zoom - mStage.clientWidth / 2);
+  mStage.scrollTop = Math.max(0, cy * M.zoom - mStage.clientHeight / 2);
+}
+
+document.querySelectorAll(".zbtn").forEach(btn => {
+  btn.onclick = () => {
+    if (btn.dataset.z === "fit") fitModalZoom();
+    else setModalZoom(Number(btn.dataset.z), M.sel >= 0 && M.objs[M.sel] ? M.objs[M.sel].bbox_xyxy : null);
+  };
+});
+$("mZoomIn").onclick = () => setModalZoom(M.zoom * 1.5, M.sel >= 0 && M.objs[M.sel] ? M.objs[M.sel].bbox_xyxy : null);
+$("mZoomOut").onclick = () => setModalZoom(M.zoom / 1.5);
+
+mStage.addEventListener("wheel", e => {
+  if (!M.open) return;
+  if (e.ctrlKey || e.altKey) {
+    e.preventDefault();
+    setModalZoom(e.deltaY < 0 ? M.zoom * 1.25 : M.zoom / 1.25);
+  }
+}, { passive: false });
+
+function modalHandles(box) {
+  const [x1, y1, x2, y2] = box;
+  const mx = (x1 + x2) / 2, my = (y1 + y2) / 2;
+  return [
+    [x1, y1, "nw"], [mx, y1, "n"], [x2, y1, "ne"],
+    [x2, my, "e"], [x2, y2, "se"], [mx, y2, "s"],
+    [x1, y2, "sw"], [x1, my, "w"]
+  ];
+}
+
+function drawModalCanvas() {
+  if (!M.open || !M.img) return;
+  mCtx.clearRect(0, 0, mCv.width, mCv.height);
+  mCtx.imageSmoothingEnabled = M.zoom < 2;
+  mCtx.drawImage(M.img, 0, 0, mCv.width, mCv.height);
+
+  M.objs.forEach((o, i) => {
+    const [x1, y1, x2, y2] = o.bbox_xyxy.map(v => v * M.zoom);
+    const isSel = i === M.sel;
+    mCtx.lineWidth = isSel ? 2.5 : 1.8;
+    mCtx.strokeStyle = isSel ? "#22c55e" : "#38bdf8";
+    mCtx.strokeRect(x1, y1, x2 - x1, y2 - y1);
+    mCtx.font = "bold 12px Consolas,monospace";
+    const lbl = `#${i + 1}` + (o.plate_text ? `:${o.plate_text}` : "");
+    mCtx.fillStyle = "rgba(15,23,42,0.85)";
+    mCtx.fillRect(x1, Math.max(0, y1 - 18), mCtx.measureText(lbl).width + 8, 17);
+    mCtx.fillStyle = isSel ? "#4ade80" : "#7dd3fc";
+    mCtx.fillText(lbl, x1 + 4, Math.max(13, y1 - 5));
+    if (isSel) {
+      mCtx.fillStyle = "#ffffff";
+      mCtx.strokeStyle = "#15803d";
+      mCtx.lineWidth = 1.5;
+      for (const [hx, hy] of modalHandles(o.bbox_xyxy)) {
+        mCtx.fillRect(hx * M.zoom - 4, hy * M.zoom - 4, 8, 8);
+        mCtx.strokeRect(hx * M.zoom - 4, hy * M.zoom - 4, 8, 8);
+      }
+    }
+  });
+
+  if (M.drag && M.drag.mode === "new") {
+    const [x1, y1, x2, y2] = M.drag.box.map(v => v * M.zoom);
+    mCtx.setLineDash([5, 4]);
+    mCtx.strokeStyle = "#facc15";
+    mCtx.lineWidth = 2;
+    mCtx.strokeRect(x1, y1, x2 - x1, y2 - y1);
+    mCtx.setLineDash([]);
+  }
+}
+
+function modalPt(e) {
+  const r = mCv.getBoundingClientRect();
+  return [(e.clientX - r.left) / M.zoom, (e.clientY - r.top) / M.zoom];
+}
+
+function clampModalBox(b) {
+  const W = M.img.naturalWidth, H = M.img.naturalHeight;
+  let x1 = Math.max(0, Math.min(W, Math.min(b[0], b[2])));
+  let y1 = Math.max(0, Math.min(H, Math.min(b[1], b[3])));
+  let x2 = Math.max(0, Math.min(W, Math.max(b[0], b[2])));
+  let y2 = Math.max(0, Math.min(H, Math.max(b[1], b[3])));
+  return [x1, y1, x2, y2].map(v => Math.round(v * 100) / 100);
+}
+
+mCv.onmousedown = e => {
+  if (!M.open) return;
+  if (e.button === 1 || M.spaceDown || $("mPanMode").checked) {
+    M.drag = { mode: "pan", sx: e.clientX, sy: e.clientY, sl: mStage.scrollLeft, st: mStage.scrollTop };
+    return;
+  }
+  const p = modalPt(e);
+  if (M.sel >= 0 && M.objs[M.sel]) {
+    const tol = 7 / M.zoom;
+    for (const [hx, hy, dir] of modalHandles(M.objs[M.sel].bbox_xyxy)) {
+      if (Math.abs(p[0] - hx) <= tol && Math.abs(p[1] - hy) <= tol) {
+        M.drag = { mode: "resize", dir, orig: [...M.objs[M.sel].bbox_xyxy] };
+        return;
+      }
+    }
+  }
+  // Check hit inside existing box (smallest area wins)
+  let hit = -1, bestArea = 1e18;
+  M.objs.forEach((o, i) => {
+    const b = o.bbox_xyxy;
+    if (p[0] >= b[0] && p[0] <= b[2] && p[1] >= b[1] && p[1] <= b[3]) {
+      const a = (b[2] - b[0]) * (b[3] - b[1]);
+      if (a < bestArea) { bestArea = a; hit = i; }
+    }
+  });
+  if (hit >= 0 && !e.shiftKey) {
+    M.sel = hit;
+    M.drag = { mode: "move", start: p, orig: [...M.objs[hit].bbox_xyxy] };
+    drawModalCanvas();
+    renderModalSidebar();
+    return;
+  }
+  M.sel = -1;
+  M.drag = { mode: "new", start: p, box: [p[0], p[1], p[0], p[1]] };
+  drawModalCanvas();
+  renderModalSidebar();
+};
+
+window.addEventListener("mousemove", e => {
+  if (!M.open || !M.drag) return;
+  if (M.drag.mode === "pan") {
+    mStage.scrollLeft = M.drag.sl - (e.clientX - M.drag.sx);
+    mStage.scrollTop = M.drag.st - (e.clientY - M.drag.sy);
+    return;
+  }
+  const p = modalPt(e);
+  if (M.drag.mode === "new") {
+    M.drag.box = [
+      Math.min(M.drag.start[0], p[0]), Math.min(M.drag.start[1], p[1]),
+      Math.max(M.drag.start[0], p[0]), Math.max(M.drag.start[1], p[1])
+    ];
+  } else if (M.drag.mode === "move" && M.sel >= 0) {
+    const dx = p[0] - M.drag.start[0], dy = p[1] - M.drag.start[1];
+    const o = M.drag.orig;
+    M.objs[M.sel].bbox_xyxy = clampModalBox([o[0] + dx, o[1] + dy, o[2] + dx, o[3] + dy]);
+    updateModalLiveCrop();
+  } else if (M.drag.mode === "resize" && M.sel >= 0) {
+    const b = [...M.drag.orig];
+    const d = M.drag.dir;
+    if (d.includes("w")) b[0] = p[0];
+    if (d.includes("e")) b[2] = p[0];
+    if (d.includes("n")) b[1] = p[1];
+    if (d.includes("s")) b[3] = p[1];
+    if (Math.abs(b[2] - b[0]) >= 2 && Math.abs(b[3] - b[1]) >= 2) {
+      M.objs[M.sel].bbox_xyxy = clampModalBox(b);
+      updateModalLiveCrop();
+    }
+  }
+  drawModalCanvas();
+});
+
+window.addEventListener("mouseup", () => {
+  if (!M.open || !M.drag) return;
+  if (M.drag.mode === "new") {
+    const b = clampModalBox(M.drag.box);
+    if ((b[2] - b[0]) >= 3 && (b[3] - b[1]) >= 3) {
+      M.objs.push({
+        class_id: 0,
+        class_name: "plate",
+        bbox_xyxy: b,
+        readability: "readable",
+        out_of_alphabet: false,
+        ocr_eval_eligible: true,
+        plate_text: "",
+        layout: (b[2] - b[0]) / Math.max(1, b[3] - b[1]) >= 2.2 ? "1_row" : "2_row",
+        human_confirmed: true,
+        annotation_origin: "human_review"
+      });
+      M.sel = M.objs.length - 1;
+    }
+  }
+  M.drag = null;
+  drawModalCanvas();
+  renderModalSidebar();
+});
+
+window.addEventListener("keydown", e => {
+  if (!M.open) return;
+  if (e.code === "Space" && e.target.tagName !== "INPUT") M.spaceDown = true;
+  if (e.target.tagName === "INPUT" || e.target.tagName === "SELECT") return;
+  if ((e.key === "Delete" || e.key === "Backspace") && M.sel >= 0) {
+    M.objs.splice(M.sel, 1);
+    M.sel = M.objs.length ? Math.min(M.sel, M.objs.length - 1) : -1;
+    drawModalCanvas();
+    renderModalSidebar();
+    e.preventDefault();
+  } else if (e.key === "Escape") {
+    closeCanvasModal();
+  }
+});
+window.addEventListener("keyup", e => { if (e.code === "Space") M.spaceDown = false; });
+
+function updateModalLiveCrop() {
+  const ccv = document.getElementById("mCropCv");
+  if (ccv && M.sel >= 0 && M.objs[M.sel]) {
+    drawLiveCrop4x(ccv, M.img, M.objs[M.sel].bbox_xyxy);
+  }
+}
+
+function renderModalSidebar() {
+  $("mCount").textContent = M.objs.length;
+  const ed = $("mBoxEditor");
+  if (M.sel >= 0 && M.objs[M.sel]) {
+    const o = M.objs[M.sel];
+    const [x1, y1, x2, y2] = o.bbox_xyxy;
+    ed.innerHTML = `
+      <div style="border:1.5px solid var(--primary);border-radius:8px;padding:9px;display:flex;flex-direction:column;gap:7px">
+        <b>Đang chọn Khung #${M.sel + 1} (${Math.round(x2 - x1)}×${Math.round(y2 - y1)} px)</b>
+        <canvas id="mCropCv" class="crop-cv" style="width:100%;height:110px"></canvas>
+        <input type="text" id="mPlateInp" class="plate-inp" style="width:100%" placeholder="${o.readability === 'unreadable' ? '(Biển mờ)' : 'Nhập biển số (VD: 59A12345)'}" ${o.readability === "unreadable" ? "disabled" : ""}>
+        <div class="f-row">
+          <select id="mReadSel">
+            <option value="readable" ${o.readability === "readable" ? "selected" : ""}>Đọc rõ 100%</option>
+            <option value="unreadable" ${o.readability === "unreadable" ? "selected" : ""}>Mờ / Không chắc</option>
+          </select>
+          <select id="mLaySel">
+            <option value="1_row" ${o.layout === "1_row" ? "selected" : ""}>1 hàng</option>
+            <option value="2_row" ${o.layout === "2_row" ? "selected" : ""}>2 hàng</option>
+            <option value="unknown" ${o.layout === "unknown" ? "selected" : ""}>Không rõ</option>
+          </select>
+        </div>
+        <label style="display:flex;align-items:center;gap:5px;font-size:12.5px">
+          <input type="checkbox" id="mOoaChk" ${o.out_of_alphabet ? "checked" : ""} ${o.readability === "unreadable" ? "disabled" : ""}>
+          Ngoài bảng 34 ký tự (I, O, W...)
+        </label>
+        <button id="mDelCur" style="color:var(--danger)">🗑 Xóa khung #${M.sel + 1}</button>
+      </div>
+    `;
+    updateModalLiveCrop();
+    const mInp = $("mPlateInp");
+    mInp.value = o.plate_text || "";
+    mInp.oninput = () => { o.plate_text = normalizePlateJS(mInp.value); drawModalCanvas(); };
+    $("mReadSel").onchange = e => {
+      o.readability = e.target.value;
+      if (o.readability === "unreadable") { o.plate_text = ""; o.out_of_alphabet = false; }
+      else if (o.layout === "unknown") o.layout = "2_row";
+      drawModalCanvas(); renderModalSidebar();
+    };
+    $("mLaySel").onchange = e => { o.layout = e.target.value; };
+    $("mOoaChk").onchange = e => { o.out_of_alphabet = e.target.checked; };
+    $("mDelCur").onclick = () => {
+      M.objs.splice(M.sel, 1);
+      M.sel = M.objs.length ? Math.min(M.sel, M.objs.length - 1) : -1;
+      drawModalCanvas(); renderModalSidebar();
+    };
+  } else {
+    ed.innerHTML = `<div style="padding:10px;background:#f8fafc;border-radius:8px;color:var(--muted)">Chưa chọn khung nào. Kéo chuột trên ảnh bên trái để khoanh khung biển số mới.</div>`;
+  }
+
+  const list = $("mBoxList");
+  list.innerHTML = "";
+  M.objs.forEach((o, idx) => {
+    const b = document.createElement("button");
+    b.style.textAlign = "left";
+    if (idx === M.sel) b.className = "primary";
+    b.textContent = `#${idx + 1} · ${o.readability === "readable" ? (o.plate_text || "(chưa nhập chữ)") : "[MỜ]"} (${o.layout})`;
+    b.onclick = () => { M.sel = idx; setModalZoom(Math.max(M.zoom, 4), o.bbox_xyxy); renderModalSidebar(); };
+    list.appendChild(b);
+  });
+}
+
+// Initial boot: jump right to first unfinished page (or page 1)
+refreshState().then(() => {
+  const firstOpen = STATE && STATE.pages ? STATE.pages.find(p => !p.all_complete) : null;
+  goPage(firstOpen ? firstOpen.page : 1);
+});
+</script>
+</body>
+</html>

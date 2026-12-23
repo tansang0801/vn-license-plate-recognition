@@ -1,0 +1,52 @@
+.devswarm-temp/
+
+# Whitelist: chỉ code, test, notebook và tài liệu markdown được đưa lên git.
+# Dữ liệu, ảnh, model, báo cáo Word, file tạm và ghi chú riêng của agent KHÔNG được đưa lên.
+/*
+!/.gitignore
+!/README.md
+!/scripts/
+!/notebooks/
+!/tests/
+!/char_yolo_to_text/
+!/docs/
+!/audit_plate_dataset.py
+!/finalize_audit_report.py
+
+# --- docs: chỉ file .md ở gốc, bài học và spec/plan ---
+/docs/*
+!/docs/*.md
+!/docs/hoc-du-an/
+!/docs/superpowers/
+/docs/lich-su-chatgpt-codex-*.md
+
+# --- char_yolo_to_text: chỉ code + README, không đưa dữ liệu/ảnh ---
+/char_yolo_to_text/*
+!/char_yolo_to_text/*.py
+!/char_yolo_to_text/README.md
+
+# --- notebooks: bỏ manifest dữ liệu lớn ---
+/notebooks/ocr_char/parent-cohort.json
+
+# --- toàn cục ---
+__pycache__/
+*.pyc
+.pytest_cache/
+*.pt
+*.pth
+*.onnx
+*.ckpt
+*.safetensors
+*.zip
+*.7z
+*.docx
+*.pdf
+*.pptx
+*.png
+*.jpg
+*.jpeg
+*.bmp
+*.webp
+*.tsv
+*.csv
+*.parquet

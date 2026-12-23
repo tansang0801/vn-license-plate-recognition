@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>S3 · Duyệt ảnh biển số</title>
+  <style>
+    :root{font-family:Inter,"Segoe UI",system-ui,sans-serif;color:#e9edf4;background:#10151d;font-synthesis:none}
+    *{box-sizing:border-box}body{margin:0}button,input,select,textarea{font:inherit}button{cursor:pointer}
+    .app{display:grid;grid-template-columns:330px minmax(0,1fr);height:100vh;min-height:650px}
+    aside{display:flex;flex-direction:column;background:#151c26;border-right:1px solid #293343;min-height:0}
+    .brand{padding:23px 22px 16px;border-bottom:1px solid #293343}
+    .eyebrow{color:#79c8b7;font-size:11px;font-weight:800;letter-spacing:.17em;text-transform:uppercase}
+    h1{font-size:23px;letter-spacing:-.04em;margin:8px 0 5px}.subtle{color:#9cabbc;font-size:12px;line-height:1.5}
+    .progress{height:7px;background:#303b49;border-radius:100px;overflow:hidden;margin:18px 0 8px}.progress>i{display:block;height:100%;background:#67d4b2;border-radius:100px;width:0}
+    .filters{padding:16px 16px 12px;display:grid;gap:9px}.field,.filters select,.filters input{width:100%;background:#202936;border:1px solid #374354;color:#edf3f8;border-radius:10px;padding:10px 11px;outline:none}
+    .filters input:focus,.filters select:focus,.field:focus{border-color:#69d7b8;box-shadow:0 0 0 2px #69d7b824}
+    .filter-row{display:grid;grid-template-columns:1fr 1fr;gap:9px}.list-head{padding:2px 18px 9px;color:#9ca9b9;font-size:11px;text-transform:uppercase;letter-spacing:.12em;font-weight:700}
+    .queue{overflow:auto;min-height:0;padding:0 9px 15px}.item{width:100%;text-align:left;border:1px solid transparent;background:transparent;color:inherit;padding:12px;border-radius:11px;display:grid;gap:5px;margin-bottom:3px}
+    .item:hover{background:#202a36}.item.active{background:#243b3d;border-color:#438c7b}.item-top{display:flex;gap:8px;align-items:center;justify-content:space-between}.item-name{font-size:12px;font-weight:650;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.item-bottom{font-size:11px;color:#a6b4c3;display:flex;justify-content:space-between;gap:8px}
+    .dot{height:7px;width:7px;border-radius:50%;background:#718398;flex:none}.dot.r1{background:#e9bb69}.dot.done{background:#67d4b2}.pill{font-size:10px;padding:3px 7px;border-radius:20px;background:#344153;color:#d7e1eb;white-space:nowrap}.pill.p1{background:#473637;color:#ffb8a6}
+    main{min-width:0;overflow:auto;background:radial-gradient(circle at 65% 0%,#19252b 0,#10151d 50%)}.main-inner{max-width:1500px;margin:auto;padding:26px 30px 50px}
+    .topline{display:flex;justify-content:space-between;gap:16px;align-items:center}.heading{min-width:0}h2{font-size:25px;letter-spacing:-.04em;margin:8px 0 5px;overflow-wrap:anywhere}.actions{display:flex;gap:8px;flex-wrap:wrap}.btn{border:1px solid #405065;color:#edf4fa;background:#253140;border-radius:10px;padding:10px 14px;font-size:12px;font-weight:700}.btn:hover{background:#334457}.btn.primary{background:#62d1ae;color:#10251f;border-color:#62d1ae}.btn.primary:hover{background:#84e7c6}.btn.danger{color:#f3c5bf;border-color:#79524f}.btn:disabled{opacity:.45;cursor:not-allowed}
+    .tags{display:flex;gap:7px;flex-wrap:wrap;margin:18px 0}.tag{border:1px solid #42505d;color:#c9d6df;background:#202a34;border-radius:30px;padding:6px 10px;font-size:11px}
+    .workspace{display:grid;grid-template-columns:minmax(0,1.45fr) minmax(350px,.75fr);gap:18px;align-items:start}
+    .panel{background:#19212c;border:1px solid #2d3b4c;border-radius:15px;box-shadow:0 10px 35px #0002;overflow:hidden}.panel-head{display:flex;justify-content:space-between;gap:10px;align-items:center;padding:14px 17px;border-bottom:1px solid #2d3b4c}.panel-title{font-size:13px;font-weight:800}.muted{color:#9caabc;font-size:11px}
+    .visuals{padding:14px;display:grid;grid-template-columns:1fr 1fr;gap:13px}.visual{background:#101720;border:1px solid #303c49;border-radius:10px;overflow:hidden}.visual.full{grid-column:1/-1}.visual label{display:block;font-size:11px;color:#a9b9c8;padding:9px 11px;border-bottom:1px solid #303c49}.visual img{display:block;width:100%;height:205px;object-fit:contain}.visual.full img{height:min(48vh,480px)}
+    .meta{padding:12px 16px 16px;display:grid;grid-template-columns:1fr 1fr;gap:10px}.meta div{min-width:0}.meta small{display:block;color:#8799ab;font-size:10px;text-transform:uppercase;letter-spacing:.08em}.meta strong{display:block;margin-top:4px;font-size:12px;overflow-wrap:anywhere;font-weight:600}
+    .stack{display:grid;gap:15px}.callout{margin:14px 16px;padding:11px 12px;border-radius:9px;background:#29323d;color:#c9d4de;font-size:12px;line-height:1.45}.callout.warn{background:#3b322c;color:#f0d9b9}
+    .form{padding:15px 16px 17px;display:grid;gap:12px}.form label{display:grid;gap:6px;font-size:11px;color:#b9c6d4;font-weight:700}.form textarea{min-height:77px;resize:vertical}.form .field{font-size:12px}.form-row{display:grid;grid-template-columns:1fr 1fr;gap:10px}.help{font-size:11px;color:#94a5b6;line-height:1.45}.divider{border-top:1px solid #303c49;margin:1px 0}.linkbtn{border:1px solid #425465;background:#24313e;color:#dce8ef;border-radius:8px;padding:6px 9px;font-size:11px;text-align:left;overflow-wrap:anywhere;width:100%;margin-top:6px}.linkbtn:hover{background:#304554}
+    .toast{position:fixed;bottom:20px;right:20px;background:#264f46;border:1px solid #5bc9ac;color:#e9fff5;padding:12px 16px;border-radius:10px;max-width:420px;box-shadow:0 12px 35px #0008;font-size:12px;display:none}.toast.error{background:#5a3031;border-color:#dc7777}
+    .empty{padding:50px;text-align:center;color:#a8b8c8}.tiny{font-size:10px;color:#7d91a6}
+    @media(max-width:1150px){.workspace{grid-template-columns:1fr}.stack{grid-template-columns:1fr 1fr}.stack .panel:first-child{grid-column:1/-1}}
+    @media(max-width:760px){.app{display:block;height:auto}.queue{max-height:220px}.main-inner{padding:18px 14px}.topline{display:block}.actions{margin-top:15px}.stack{grid-template-columns:1fr}.visuals{grid-template-columns:1fr}.visual.full{grid-column:auto}.meta{grid-template-columns:1fr}.form-row{grid-template-columns:1fr}}
+  </style>
+</head>
+<body>
+<div class="app">
+  <aside>
+    <div class="brand"><div class="eyebrow">VNLP / S3 · Human review</div><h1>Hàng chờ duyệt ảnh</h1><div id="package" class="subtle"></div><div class="progress"><i id="progressBar"></i></div><div id="progressText" class="subtle">Đang tải…</div></div>
+    <div class="filters"><input id="search" aria-label="Tìm ảnh" placeholder="Tìm tên ảnh, biển số, ID…"><div class="filter-row"><select id="priority" aria-label="Ưu tiên"><option value="">Mọi ưu tiên</option><option value="1">Ưu tiên 1</option><option value="2">Ưu tiên 2</option><option value="3">Ưu tiên 3</option><option value="4">Ưu tiên 4</option></select><select id="stateFilter" aria-label="Tiến độ"><option value="">Mọi trạng thái</option><option value="pending">Chưa duyệt</option><option value="done">Đã duyệt</option></select></div><select id="reasonFilter" aria-label="Cờ review"><option value="">Mọi cờ review</option></select></div>
+    <div id="listHead" class="list-head"></div><div id="queue" class="queue"></div>
+  </aside>
+  <main><div class="main-inner"><div class="topline"><div class="heading"><div class="eyebrow">Bằng chứng S3 · Chỉ ảnh trong queue</div><h2 id="title">Đang tải dữ liệu…</h2><div id="path" class="subtle"></div></div><div class="actions"><button class="btn" id="prev">← Trước</button><button class="btn" id="next">Tiếp →</button><button class="btn primary" id="export">Xuất CSV</button></div></div><div id="tags" class="tags"></div>
+  <div id="content" class="workspace" hidden>
+    <section class="panel"><div class="panel-head"><span class="panel-title">Đối chiếu ảnh và vùng biển số</span><span class="muted">Ảnh bằng chứng đã đóng băng trong S3</span></div><div class="visuals"><div class="visual full"><label>Ảnh gốc thu nhỏ</label><img id="image" alt="Ảnh gốc"></div><div class="visual"><label>Khung bbox nguồn</label><img id="overlay" alt="Ảnh có bbox"></div><div class="visual"><label>Crop biển số</label><img id="crop" alt="Crop biển số"></div></div><div id="meta" class="meta"></div></section>
+    <div class="stack"><section class="panel"><div class="panel-head"><span class="panel-title">Quyết định của người duyệt</span><span id="stateLabel" class="pill"></span></div><div id="warning" class="callout">Xem ảnh, bbox và crop rồi chọn kết luận. Không cần nhập lý do hoặc bằng chứng.</div><form id="firstForm" class="form"><label>Người duyệt<input id="reviewer" class="field" autocomplete="name" required maxlength="120" placeholder="Họ tên hoặc mã reviewer"></label><label>Kết luận<select id="status" class="field"><option value="approved">Chấp nhận ảnh / nhãn hiện tại</option><option value="corrected_in_derived">Đề xuất sửa nhãn ở bản dẫn xuất</option><option value="uncertain">Chưa chắc chắn · giữ cách ly</option><option value="rejected_for_detection">Loại khỏi detection</option></select></label><div id="proposals" class="form-row" hidden><label>Biển số đề xuất<input id="plate" class="field" placeholder="Ví dụ: 36C27666" maxlength="100"></label><label>BBox đề xuất<input id="bbox" class="field" placeholder="x1,y1,x2,y2"></label></div><button class="btn primary" type="submit">Lưu quyết định</button></form><div class="form"><button id="clearBtn" type="button" class="btn danger">Xóa quyết định ảnh này</button></div></section>
+    <section class="panel"><div class="panel-head"><span class="panel-title">Ảnh liên quan</span><span class="muted">Để so sánh, chưa phải kết luận trùng</span></div><div id="related" class="form"></div></section></div>
+  </div><div id="empty" class="empty" hidden>Không có ảnh phù hợp bộ lọc.</div><p class="tiny">Phím tắt: ← / → chuyển ảnh khi không nhập biểu mẫu. CSV xuất các ảnh đã được duyệt.</p></div></main>
+</div><div id="toast" class="toast" role="status"></div>
+<script>
+let rows=[], byPath=new Map(), decisions={}, selected=null, filtered=[];
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;","'":"&#39;"}[c]));
+function toast(message,error=false){const el=$("toast");el.textContent=message;el.classList.toggle("error",error);el.style.display="block";clearTimeout(window.toastTimer);window.toastTimer=setTimeout(()=>el.style.display="none",5000)}
+function state(row){return decisions[row.image_id]?"done":"pending"}
+function short(row){return row.relative_path.split("/").pop()}
+function media(row,kind){return `/media/${row.image_id}/${kind}`}
+function current(){return rows.find(r=>r.image_id===selected)}
+function refresh(){const query=$("search").value.trim().toLocaleLowerCase();const priority=$("priority").value, status=$("stateFilter").value, reason=$("reasonFilter").value;
+  filtered=rows.filter(r=>(!query||[r.relative_path,r.raw_plate,r.image_id,r.reason_codes].some(v=>v.toLocaleLowerCase().includes(query)))&&(!priority||r.priority===priority)&&(!status||state(r)===status)&&(!reason||r.reason_codes.split("|").includes(reason)));
+  if(!filtered.some(r=>r.image_id===selected))selected=filtered[0]?.image_id||null;
+  const done=rows.filter(r=>state(r)==="done").length;
+  $("progressBar").style.width=`${done/rows.length*100}%`;$("progressText").textContent=`${done}/${rows.length} đã duyệt`;
+  $("listHead").textContent=`${filtered.length} ảnh phù hợp`;
+  $("queue").innerHTML=filtered.slice(0,500).map(r=>{let s=state(r);return `<button class="item ${r.image_id===selected?"active":""}" data-id="${r.image_id}"><span class="item-top"><span class="dot ${s}"></span><span class="item-name">${esc(short(r))}</span><span class="pill ${r.priority==="1"?"p1":""}">P${r.priority}</span></span><span class="item-bottom"><span>${esc(r.raw_plate||"Chưa rõ biển số")}</span><span>${s==="done"?"Đã duyệt":"Chưa duyệt"}</span></span></button>`}).join("");
+  if(filtered.length>500)$("queue").insertAdjacentHTML("beforeend",`<div class="callout">Hiển thị 500/${filtered.length} ảnh. Hãy lọc để tìm ảnh khác.</div>`);
+  $("queue").querySelectorAll("[data-id]").forEach(b=>b.onclick=()=>select(b.dataset.id));
+  show();
+}
+function select(id){selected=id;show();$("queue").querySelectorAll(".item").forEach(b=>b.classList.toggle("active",b.dataset.id===id))}
+function show(){const r=current();$("content").hidden=!r;$("empty").hidden=!!r;if(!r){$("title").textContent="Không có ảnh";$("path").textContent="";$("tags").innerHTML="";return}
+  const d=decisions[r.image_id]||{};$("title").textContent=short(r);$("path").textContent=r.relative_path;
+  $("tags").innerHTML=[`Ưu tiên ${r.priority}`,...r.reason_codes.split("|"),...(r.exact_group?[`Nhóm exact ${r.exact_group}`]:[]),...(r.near_groups?[`Nhóm near ${r.near_groups}`]:[])].map(t=>`<span class="tag">${esc(t)}</span>`).join("");
+  for(const kind of ["image","overlay","crop"])$(kind).src=media(r,kind);
+  $("meta").innerHTML=`<div><small>Biển số nguồn</small><strong>${esc(r.raw_plate||"Trống")}</strong></div><div><small>BBox nguồn</small><strong>${esc(r.raw_bbox_xyxy)}</strong></div><div><small>Kiểu xung đột exact</small><strong>${esc(r.exact_conflict_kind||"—")}</strong></div><div><small>Image ID</small><strong>${esc(r.image_id.slice(0,20))}…</strong></div>`;
+  $("stateLabel").textContent=state(r)==="done"?"Đã duyệt":"Chưa duyệt";
+  $("reviewer").value=d.reviewer||localStorage.getItem("vnlp-reviewer")||"";$("status").value=d.status||"approved";$("plate").value=d.proposed_plate||"";$("bbox").value=d.proposed_bbox_xyxy||"";$("proposals").hidden=$("status").value!=="corrected_in_derived";
+  $("clearBtn").disabled=!d.reviewer;
+  const related=[];const added=new Set([r.image_id]);for(const path of r.exact_peer_paths.split("|").filter(Boolean)){const peer=byPath.get(path);if(peer&&!added.has(peer.image_id)){related.push([peer,"Cùng nhóm exact"]);added.add(peer.image_id)}}for(const g of r.near_groups.split("|").filter(Boolean)){for(const peer of rows){if(peer.near_groups.split("|").includes(g)&&!added.has(peer.image_id)){related.push([peer,`Nhóm near ${g}`]);added.add(peer.image_id)}}}
+  $("related").innerHTML=related.length?related.slice(0,25).map(([p,label])=>`<button class="linkbtn" data-related="${p.image_id}"><strong>${esc(short(p))}</strong><br><span class="muted">${esc(label)} · ${esc(p.raw_plate)}</span></button>`).join(""):`<span class="help">Không có ảnh liên quan trong hàng chờ.</span>`;
+  $("related").querySelectorAll("[data-related]").forEach(b=>b.onclick=()=>select(b.dataset.related));
+}
+async function post(path,payload={}){const res=await fetch(path,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(payload)});const data=await res.json();if(!res.ok)throw new Error(data.error||"Không lưu được");return data}
+async function submit(payload){try{const result=await post("/api/decision",payload);if(payload.action==="clear")delete decisions[payload.image_id];else decisions[payload.image_id]=result;refresh();toast("Đã lưu tiến độ duyệt") }catch(e){toast(e.message,true)}}
+$("firstForm").onsubmit=e=>{e.preventDefault();const r=current();if(!r)return;const reviewer=$("reviewer").value.trim();localStorage.setItem("vnlp-reviewer",reviewer);submit({action:"save",image_id:r.image_id,reviewer,status:$("status").value,proposed_plate:$("plate").value,proposed_bbox_xyxy:$("bbox").value})};
+$("clearBtn").onclick=()=>{const r=current();if(r&&confirm("Xóa quyết định đã lưu cho ảnh này?"))submit({action:"clear",image_id:r.image_id})};
+$("status").onchange=()=>$("proposals").hidden=$("status").value!=="corrected_in_derived";
+for(const id of ["search","priority","stateFilter","reasonFilter"])$(id).addEventListener(id==="search"?"input":"change",refresh);
+function move(delta){if(!filtered.length)return;const i=filtered.findIndex(r=>r.image_id===selected);select(filtered[Math.max(0,Math.min(filtered.length-1,i+delta))].image_id)}
+$("prev").onclick=()=>move(-1);$("next").onclick=()=>move(1);
+document.addEventListener("keydown",e=>{if(["INPUT","TEXTAREA","SELECT"].includes(document.activeElement.tagName))return;if(e.key==="ArrowLeft")move(-1);if(e.key==="ArrowRight")move(1)});
+$("export").onclick=async()=>{try{const r=await post("/api/export");const a=document.createElement("a");a.href="/api/export-file";a.download="review_decisions.csv";document.body.appendChild(a);a.click();a.remove();toast(`Đã xuất ${r.exported}/${r.total} quyết định: ${r.path}`)}catch(e){toast(e.message,true)}};
+fetch("/api/state").then(r=>r.json()).then(data=>{rows=data.rows;decisions=data.decisions;byPath=new Map(rows.map(r=>[r.relative_path,r]));$("package").textContent=`Gói ${data.package} · ${rows.length} ảnh`;const reasons=[...new Set(rows.flatMap(r=>r.reason_codes.split("|")))].filter(Boolean).sort();$("reasonFilter").innerHTML+=[...reasons].map(r=>`<option value="${esc(r)}">${esc(r)}</option>`).join("");refresh()}).catch(e=>toast(`Không tải được queue: ${e.message}`,true));
+</script>
+</body>
+</html>
